@@ -52,3 +52,18 @@ func classify(name string) (ext string, isAAE bool) {
 	isAAE = ext == aaeExt
 	return ext, isAAE
 }
+
+// imageExts は Live Photo のペア候補となる画像形式 (FR-042)。
+// .mov はここに含めない (MOV 側は borrow する側)。
+var imageExts = map[string]struct{}{
+	".heic": {},
+	".heif": {},
+	".jpg":  {},
+	".jpeg": {},
+	".png":  {},
+}
+
+func isImageExt(ext string) bool {
+	_, ok := imageExts[ext]
+	return ok
+}

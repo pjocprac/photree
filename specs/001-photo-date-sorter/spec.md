@@ -213,6 +213,7 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **FR-039**: `-q` / `--quiet` フラグで per-file 行 (`<filename> ==> …`) を抑止する。ヘッダ (`Run import` / `<src> ==> <dst>`) とサマリ (`N photos/movies imported …`) は引き続き出力する。stderr へのエラー行 (FR-029) は抑止しない (不可視失敗を防ぐため)。
 - **FR-040**: `--copy` フラグで move ではなく copy で取り込む。挙動: (a) `os.Rename` の代わりに stream copy + fsync + chtimes (mtime 保持) を実行、source は削除しない、(b) 重複検出 (FR-019/020) 時も source を保持する、(c) サマリ文言は "copied" 動詞に切り替え (`N photos/movies copied …`)。`--copy` は `--dry-run` と両立可能 (dry-run は "would be copied" を出力)。
 - **FR-041**: `--group-by day|month|year` フラグで宛先の粒度を切り替え。既定は `day` (`YYYY/YYYY-MM-DD/`)、`month` は `YYYY/YYYY-MM/`、`year` は `YYYY/` 層のみ。未知の値は起動時エラー (exit 2)。
+- **FR-042**: iPhone Live Photo の `.MOV` を同じステムの画像 (`.HEIC`/`.HEIF`/`.JPG`/`.JPEG`/`.PNG`) にペア付けること。ペアが存在する `.MOV` は画像の撮影日を借用し、同じ日付フォルダへ配置される (FR-016 の AAE と同じ枠組み)。ペアが存在しない単独の `.MOV` は従来通り自身の QuickTime メタデータ (ilst / mvhd) で解決する。ステム一致は大文字小文字区別なし、照合範囲は同じ親ディレクトリ内のみ (再帰モードでもサブディレクトリをまたがない)。
 
 ### 主要エンティティ *(データが関わる場合)*
 

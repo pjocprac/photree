@@ -51,6 +51,9 @@ func Run(ctx context.Context, cfg RunConfig, output Output) (Summary, error) {
 	// US2: .AAE を同じ親ディレクトリ内のペア画像と結合する (FR-016)。
 	// 再帰モード時もペアリングは親ディレクトリ単位 (別サブディレクトリをまたがない) で動く。
 	scanner.PairAAE(files)
+	// FR-042: iPhone Live Photo の .MOV を同ステム画像にペア付ける。
+	// 画像がない単独 MOV は何もせず、従来の QuickTime メタデータで解決される。
+	scanner.PairLivePhotos(files)
 
 	summary := Summary{DryRun: cfg.DryRun, Copy: cfg.Copy}
 	resultCh := make(chan Result, cfg.Jobs*2)

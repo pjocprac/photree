@@ -18,9 +18,11 @@ func processFile(ctx context.Context, cfg RunConfig, resolver *mover.CollisionRe
 		return Result{File: mf, Outcome: OutcomeFailed, Err: ctx.Err()}
 	}
 
-	// FR-016/017/018: .AAE はペア画像の撮影日を借用、なければ自身の mtime にフォールバック。
+	// FR-016/017/018: .AAE にペア画像があれば撮影日を借用 (なければ mtime)。
+	// FR-042: Live Photo の .MOV も同ステム画像とペア付けされていれば借用。
+	// サイドカー種別に関係なく Pair != nil で borrow 判定する。
 	var capRes capturedate.Result
-	if mf.IsAAE && mf.Pair != nil {
+	if mf.Pair != nil {
 		capRes = capturedate.Resolve(mf.Pair)
 	} else {
 		capRes = capturedate.Resolve(mf)

@@ -10,24 +10,38 @@ import (
 	"github.com/pjocprac/photree/internal/scanner"
 )
 
-// processFile は 1 ファイルを処理して Result を返す (US1 版)。
-// US3 で collision / dup 検出を、US4 で dry-run 分岐を、US2 で AAE ペアリングを追加する予定。
-func processFile(ctx context.Context, cfg RunConfig, mf *scanner.MediaFile) Result {
+// processFile は 1 ファイルを処理して Result を返す。
+// 撮影日解決 → 宛先 slot 構築 → (dry-run なら途中で止める) → MkdirAll →
+// CollisionResolver → mover.Move または source 削除 (重複) という流れ。
+func processFile(ctx context.Context, cfg RunConfig, resolver *mover.CollisionResolver, mf *scanner.MediaFile) Result {
 	if ctx.Err() != nil {
 		return Result{File: mf, Outcome: OutcomeFailed, Err: ctx.Err()}
 	}
 
-	capRes := capturedate.Resolve(mf)
+	// FR-016/017/018: .AAE はペア画像の撮影日を借用、なければ自身の mtime にフォールバック。
+	var capRes capturedate.Result
+	if mf.IsAAE && mf.Pair != nil {
+		capRes = capturedate.Resolve(mf.Pair)
+	} else {
+		capRes = capturedate.Resolve(mf)
+	}
 	slot := mover.BuildSlot(cfg.Target, capRes.Time, mf.Name())
 
 	if cfg.DryRun {
-		// US4 で詳細化。US1 段階では dry-run でも collision 判定はしない。
-		return Result{
-			File:      mf,
-			Capture:   capRes,
-			Slot:      slot,
-			Outcome:   OutcomeMoved,
-			FinalPath: slot.FullPath(),
+		// FS を変更しない (FR-023, SC-006)。ただし collision 判定 (read-only) は
+		// 行うことで正確な予定行を表示する (US4 acceptance)。resolver の予約 map は
+		// インメモリ更新だけで済むため FS には影響しない。
+		resolution, err := resolver.AllocateName(slot, mf.SourcePath)
+		if err != nil {
+			return Result{File: mf, Capture: capRes, Slot: slot, Outcome: OutcomeFailed, Err: err}
+		}
+		switch {
+		case resolution.IsDuplicate:
+			return Result{File: mf, Capture: capRes, Slot: slot, Outcome: OutcomeSkippedDup, FinalPath: resolution.FinalPath}
+		case resolution.FinalName != slot.Filename:
+			return Result{File: mf, Capture: capRes, Slot: slot, Outcome: OutcomeRenamed, FinalPath: resolution.FinalPath}
+		default:
+			return Result{File: mf, Capture: capRes, Slot: slot, Outcome: OutcomeMoved, FinalPath: resolution.FinalPath}
 		}
 	}
 
@@ -41,19 +55,9 @@ func processFile(ctx context.Context, cfg RunConfig, mf *scanner.MediaFile) Resu
 		}
 	}
 
-	// US1 では衝突は単純にエラーで扱う (US3 で byte-identity 判定と -N リネームに置き換え)。
-	if _, err := os.Stat(slot.FullPath()); err == nil {
-		return Result{
-			File:      mf,
-			Capture:   capRes,
-			Slot:      slot,
-			Outcome:   OutcomeFailed,
-			FinalPath: slot.FullPath(),
-			Err:       fmt.Errorf("destination already exists: %s", slot.FullPath()),
-		}
-	}
-
-	if err := mover.Move(mf.SourcePath, slot.FullPath()); err != nil {
+	// US3: 衝突・重複解決 (FR-019/020/021/022)。
+	resolution, err := resolver.AllocateName(slot, mf.SourcePath)
+	if err != nil {
 		return Result{
 			File:    mf,
 			Capture: capRes,
@@ -63,11 +67,49 @@ func processFile(ctx context.Context, cfg RunConfig, mf *scanner.MediaFile) Resu
 		}
 	}
 
+	if resolution.IsDuplicate {
+		// FR-020: 既存と byte-identical → source を削除し、target は不変。
+		if err := os.Remove(mf.SourcePath); err != nil {
+			return Result{
+				File:      mf,
+				Capture:   capRes,
+				Slot:      slot,
+				Outcome:   OutcomeFailed,
+				FinalPath: resolution.FinalPath,
+				Err:       fmt.Errorf("remove duplicate source %s: %w", mf.SourcePath, err),
+			}
+		}
+		return Result{
+			File:      mf,
+			Capture:   capRes,
+			Slot:      slot,
+			Outcome:   OutcomeSkippedDup,
+			FinalPath: resolution.FinalPath,
+		}
+	}
+
+	// Move 先が元の slot.Filename と違う = 衝突 -N リネーム (FR-021)。
+	outcome := OutcomeMoved
+	if resolution.FinalName != slot.Filename {
+		outcome = OutcomeRenamed
+	}
+
+	if err := mover.Move(mf.SourcePath, resolution.FinalPath); err != nil {
+		return Result{
+			File:      mf,
+			Capture:   capRes,
+			Slot:      slot,
+			Outcome:   OutcomeFailed,
+			FinalPath: resolution.FinalPath,
+			Err:       err,
+		}
+	}
+
 	return Result{
 		File:      mf,
 		Capture:   capRes,
 		Slot:      slot,
-		Outcome:   OutcomeMoved,
-		FinalPath: slot.FullPath(),
+		Outcome:   outcome,
+		FinalPath: resolution.FinalPath,
 	}
 }

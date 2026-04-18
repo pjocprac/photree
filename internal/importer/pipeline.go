@@ -3,8 +3,11 @@ package importer
 import (
 	"context"
 	"fmt"
+	"path/filepath"
+	"strings"
 	"sync"
 
+	"github.com/pjocprac/photree/internal/mover"
 	"github.com/pjocprac/photree/internal/scanner"
 )
 
@@ -32,10 +35,19 @@ type RunConfig struct {
 // 全ファイル成功なら nil、失敗があれば fmt.Errorf ラップしたエラー。
 // エラーを返しても Summary は有効 (途中集計を保持)。
 func Run(ctx context.Context, cfg RunConfig, output Output) (Summary, error) {
-	files, err := scanner.ScanFlat(cfg.Source)
+	var files []*scanner.MediaFile
+	var err error
+	if cfg.Recursive {
+		files, err = scanner.ScanRecursive(cfg.Source, cfg.Target)
+	} else {
+		files, err = scanner.ScanFlat(cfg.Source)
+	}
 	if err != nil {
 		return Summary{DryRun: cfg.DryRun}, fmt.Errorf("scan: %w", err)
 	}
+	// US2: .AAE を同じ親ディレクトリ内のペア画像と結合する (FR-016)。
+	// 再帰モード時もペアリングは親ディレクトリ単位 (別サブディレクトリをまたがない) で動く。
+	scanner.PairAAE(files)
 
 	summary := Summary{DryRun: cfg.DryRun}
 	resultCh := make(chan Result, cfg.Jobs*2)
@@ -58,8 +70,9 @@ func Run(ctx context.Context, cfg RunConfig, output Output) (Summary, error) {
 		}
 	}()
 
+	resolver := mover.NewCollisionResolver()
 	pool := NewPool[*scanner.MediaFile](cfg.Jobs, func(ctx context.Context, mf *scanner.MediaFile) {
-		resultCh <- processFile(ctx, cfg, mf)
+		resultCh <- processFile(ctx, cfg, resolver, mf)
 	})
 	pool.Start(ctx)
 
@@ -91,29 +104,39 @@ func reportResult(output Output, cfg RunConfig, r Result) {
 		return
 	}
 
-	rel := r.Slot.RelativePath()
-	// 最終パスが Slot.FullPath と違う場合 (衝突リネーム、US3 以降) は別名で報告する。
-	if r.FinalPath != "" && r.FinalPath != r.Slot.FullPath() {
-		// US3 で実装: 現状このブランチは通らない
-		rel = relativeToTarget(cfg.Target, r.FinalPath)
-	}
-
 	verboseSuffix := ""
 	if cfg.Verbose {
 		verboseSuffix = fmt.Sprintf(" [%s]", r.Capture.Source)
 	}
 
+	arrow := "==>"
+	prefix := ""
 	if cfg.DryRun {
-		output.Printf("[dry-run] %s -> %s%s\n", name, rel, verboseSuffix)
-		return
+		arrow = "->"
+		prefix = "[dry-run] "
 	}
-	output.Printf("%s ==> %s%s\n", name, rel, verboseSuffix)
+
+	switch r.Outcome {
+	case OutcomeSkippedDup:
+		// FR-027: "IMG_1234.jpg ==> SKIP (duplicate of existing)"
+		output.Printf("%s%s %s SKIP (duplicate of existing)%s\n", prefix, name, arrow, verboseSuffix)
+	case OutcomeRenamed:
+		rel := relativeToTarget(cfg.Target, r.FinalPath)
+		output.Printf("%s%s %s %s (renamed: collision)%s\n", prefix, name, arrow, rel, verboseSuffix)
+	default: // OutcomeMoved
+		rel := r.Slot.RelativePath()
+		if r.FinalPath != "" && r.FinalPath != r.Slot.FullPath() {
+			rel = relativeToTarget(cfg.Target, r.FinalPath)
+		}
+		output.Printf("%s%s %s %s%s\n", prefix, name, arrow, rel, verboseSuffix)
+	}
 }
 
 // relativeToTarget は target 配下のパスを target 相対 (例: "2025/2025.03.14/IMG.jpg") にする。
 func relativeToTarget(target, fullPath string) string {
-	if len(fullPath) > len(target)+1 && fullPath[:len(target)] == target && fullPath[len(target)] == '/' {
-		return fullPath[len(target)+1:]
+	sep := string(filepath.Separator)
+	if strings.HasPrefix(fullPath, target+sep) {
+		return fullPath[len(target)+len(sep):]
 	}
 	return fullPath
 }

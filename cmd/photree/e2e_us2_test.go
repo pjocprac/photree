@@ -30,11 +30,11 @@ func Test_US2_AAEFollowsPairImage(t *testing.T) {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
-	// 両方が 2025/2025.03.14/ に入っている (AAE は Pair の撮影日を借用)
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.03.14", "IMG_1234.jpg"))
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.03.14", "IMG_1234.AAE"))
-	// AAE が mtime ベースの 2020/2020.01.01/ に入っていないこと
-	if _, err := os.Stat(filepath.Join(dst, "2020", "2020.01.01", "IMG_1234.AAE")); err == nil {
+	// 両方が 2025/2025-03-14/ に入っている (AAE は Pair の撮影日を借用)
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-03-14", "IMG_1234.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-03-14", "IMG_1234.AAE"))
+	// AAE が mtime ベースの 2020/2020-01-01/ に入っていないこと
+	if _, err := os.Stat(filepath.Join(dst, "2020", "2020-01-01", "IMG_1234.AAE")); err == nil {
 		t.Error("AAE should not land in mtime-based folder when paired")
 	}
 }
@@ -55,7 +55,7 @@ func Test_US2_OrphanAAEFallsToMtime(t *testing.T) {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
-	assertFileExists(t, filepath.Join(dst, "2023", "2023.08.20", "IMG_9999.AAE"))
+	assertFileExists(t, filepath.Join(dst, "2023", "2023-08-20", "IMG_9999.AAE"))
 }
 
 func Test_US2_CaseInsensitiveStem(t *testing.T) {
@@ -72,6 +72,6 @@ func Test_US2_CaseInsensitiveStem(t *testing.T) {
 	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
-	assertFileExists(t, filepath.Join(dst, "2024", "2024.11.30", "IMG_5555.HEIC"))
-	assertFileExists(t, filepath.Join(dst, "2024", "2024.11.30", "img_5555.aae"))
+	assertFileExists(t, filepath.Join(dst, "2024", "2024-11-30", "IMG_5555.HEIC"))
+	assertFileExists(t, filepath.Join(dst, "2024", "2024-11-30", "img_5555.aae"))
 }

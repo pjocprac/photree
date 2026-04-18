@@ -132,7 +132,7 @@ func reportResult(output Output, cfg RunConfig, r Result) {
 	}
 }
 
-// relativeToTarget は target 配下のパスを target 相対 (例: "2025/2025.03.14/IMG.jpg") にする。
+// relativeToTarget は target 配下のパスを target 相対 (例: "2025/2025-03-14/IMG.jpg") にする。
 func relativeToTarget(target, fullPath string) string {
 	sep := string(filepath.Separator)
 	if strings.HasPrefix(fullPath, target+sep) {

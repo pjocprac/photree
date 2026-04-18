@@ -34,8 +34,8 @@ func Test_US1_BasicSort(t *testing.T) {
 	}
 
 	// target の構造を確認
-	assertFileExists(t, filepath.Join(dst, "2024", "2024.06.15", "plain.txt"))
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.03.14", "IMG_1234.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2024", "2024-06-15", "plain.txt"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-03-14", "IMG_1234.jpg"))
 	// source が空になっている
 	entries, _ := os.ReadDir(src)
 	if len(entries) != 0 {
@@ -63,7 +63,7 @@ func Test_US1_MtimeFallbackReported(t *testing.T) {
 	if !strings.Contains(stdout.String(), "[mtime]") {
 		t.Errorf("verbose output should report [mtime]: %q", stdout.String())
 	}
-	assertFileExists(t, filepath.Join(dst, "2023", "2023.05.01", "foo.xyz"))
+	assertFileExists(t, filepath.Join(dst, "2023", "2023-05-01", "foo.xyz"))
 }
 
 func Test_US1_HEICUsesExifOverMtime(t *testing.T) {
@@ -82,8 +82,8 @@ func Test_US1_HEICUsesExifOverMtime(t *testing.T) {
 		t.Fatalf("exit=%d stderr=%s", exitCode, stderr.String())
 	}
 
-	// 2025.07.04 に置かれているべき (今日の日付ではない)
-	want := filepath.Join(dst, "2025", "2025.07.04", "iPhone.HEIC")
+	// 2025-07-04 に置かれているべき (今日の日付ではない)
+	want := filepath.Join(dst, "2025", "2025-07-04", "iPhone.HEIC")
 	assertFileExists(t, want)
 }
 

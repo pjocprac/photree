@@ -85,7 +85,7 @@ type CaptureDate struct {
 type DestinationSlot struct {
     TargetRoot string  // 解決後の <target>
     Year       string  // "2025"
-    Day        string  // "2025.03.14"
+    Day        string  // "2025-03-14"
     Filename   string  // 元ファイル名 (拡張子込み、大文字小文字保持)
 }
 
@@ -99,7 +99,7 @@ func (s DestinationSlot) FullPath() string {
 ```
 
 **不変条件**:
-- `Year == strconv.Itoa(date.Time.Year()) && Day == date.Time.Format("2006.01.02")`
+- `Year == strconv.Itoa(date.Time.Year()) && Day == date.Time.Format("2006-01-02")`
 - `Filename != "" && !strings.ContainsRune(Filename, '/')` (path injection 防止)
 
 ---

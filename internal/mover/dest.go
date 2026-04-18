@@ -13,7 +13,7 @@ import (
 type DestinationSlot struct {
 	TargetRoot string
 	Year       string // "2025"
-	Day        string // "2025.03.14"
+	Day        string // "2025-03-14"
 	Filename   string
 }
 
@@ -23,7 +23,7 @@ func BuildSlot(targetRoot string, date time.Time, filename string) DestinationSl
 	return DestinationSlot{
 		TargetRoot: targetRoot,
 		Year:       fmt.Sprintf("%04d", date.Year()),
-		Day:        date.Format("2006.01.02"),
+		Day:        date.Format("2006-01-02"),
 		Filename:   filename,
 	}
 }
@@ -38,12 +38,12 @@ func (s DestinationSlot) FullPath() string {
 	return filepath.Join(s.DirPath(), s.Filename)
 }
 
-// RelativeDir は target 相対のディレクトリ部 ("YYYY/YYYY.MM.DD")。出力行に使う。
+// RelativeDir は target 相対のディレクトリ部 ("YYYY/YYYY-MM-DD")。出力行に使う。
 func (s DestinationSlot) RelativeDir() string {
 	return filepath.Join(s.Year, s.Day)
 }
 
-// RelativePath は target 相対のフルパス ("YYYY/YYYY.MM.DD/filename")。出力行に使う。
+// RelativePath は target 相対のフルパス ("YYYY/YYYY-MM-DD/filename")。出力行に使う。
 func (s DestinationSlot) RelativePath() string {
 	return filepath.Join(s.Year, s.Day, s.Filename)
 }

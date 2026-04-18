@@ -23,8 +23,8 @@ func Test_US6_RecursiveMovesNestedFiles(t *testing.T) {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.05.10", "IMG_A.jpg"))
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.06.01", "IMG_B.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-05-10", "IMG_A.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-06-01", "IMG_B.jpg"))
 }
 
 // Test_US6_NonRecursiveLeavesNestedUntouched: -r なしではサブディレクトリは不変。
@@ -42,13 +42,13 @@ func Test_US6_NonRecursiveLeavesNestedUntouched(t *testing.T) {
 	}
 
 	// top.jpg だけが動いた
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.02.02", "top.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-02-02", "top.jpg"))
 	// nested.jpg は source 側にそのまま残る
 	if _, err := os.Stat(filepath.Join(src, "sub", "nested.jpg")); err != nil {
 		t.Errorf("nested file should remain: %v", err)
 	}
-	// dst に 2025.01.01 フォルダが無いことも確認
-	if _, err := os.Stat(filepath.Join(dst, "2025", "2025.01.01")); err == nil {
+	// dst に 2025-01-01 フォルダが無いことも確認
+	if _, err := os.Stat(filepath.Join(dst, "2025", "2025-01-01")); err == nil {
 		t.Error("target should not contain nested date folder")
 	}
 }
@@ -68,13 +68,13 @@ func Test_US6_PhotoslibrarySkipped(t *testing.T) {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.04.04", "free.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-04-04", "free.jpg"))
 	// ライブラリ内のファイルは動いていない
 	if _, err := os.Stat(filepath.Join(libDir, "protected.jpg")); err != nil {
 		t.Error("photoslibrary file should remain untouched")
 	}
 	// protected.jpg が dst にも現れていない
-	if _, err := os.Stat(filepath.Join(dst, "2025", "2025.03.14", "protected.jpg")); err == nil {
+	if _, err := os.Stat(filepath.Join(dst, "2025", "2025-03-14", "protected.jpg")); err == nil {
 		t.Error("photoslibrary file should not have been imported")
 	}
 }
@@ -84,9 +84,9 @@ func Test_US6_TargetInsideSourceCycleAvoided(t *testing.T) {
 	root := t.TempDir()
 	src := root
 	dst := filepath.Join(root, "archive")
-	must2(t, os.MkdirAll(filepath.Join(dst, "2024", "2024.01.01"), 0755))
+	must2(t, os.MkdirAll(filepath.Join(dst, "2024", "2024-01-01"), 0755))
 	// 既に振り分け済みの fake ファイル
-	writeFile(t, filepath.Join(dst, "2024", "2024.01.01", "already.jpg"), buildJPEGWithEXIF(t, "2024:01:01 12:00:00"))
+	writeFile(t, filepath.Join(dst, "2024", "2024-01-01", "already.jpg"), buildJPEGWithEXIF(t, "2024:01:01 12:00:00"))
 	// source に新ファイル
 	writeFile(t, filepath.Join(src, "new.jpg"), buildJPEGWithEXIF(t, "2025:05:05 12:00:00"))
 
@@ -96,8 +96,8 @@ func Test_US6_TargetInsideSourceCycleAvoided(t *testing.T) {
 	}
 
 	// new.jpg は移動、already.jpg は不変 (再取り込みされていない)
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.05.05", "new.jpg"))
-	assertFileExists(t, filepath.Join(dst, "2024", "2024.01.01", "already.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-05-05", "new.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2024", "2024-01-01", "already.jpg"))
 
 	// 出力に already.jpg が現れていないこと (走査対象外)
 	if strings.Contains(stdout.String(), "already.jpg") {
@@ -120,7 +120,7 @@ func Test_US6_EmptySubDirsNotPruned(t *testing.T) {
 	}
 
 	// ファイルは移動
-	assertFileExists(t, filepath.Join(dst, "2025", "2025.07.01", "only.jpg"))
+	assertFileExists(t, filepath.Join(dst, "2025", "2025-07-01", "only.jpg"))
 	// サブディレクトリは空でも残る
 	if info, err := os.Stat(sub); err != nil || !info.IsDir() {
 		t.Errorf("empty subdirectory should remain: %v", err)

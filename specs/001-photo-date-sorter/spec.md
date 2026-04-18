@@ -20,18 +20,18 @@
 
 ### User Story 1 — 写真・動画をまとめて年/日付フォルダに振り分ける (Priority: P1)
 
-ユーザーは iPhone・デジタルカメラ・AirDrop などから受け取った数百個の写真・動画を1つのステージング用ディレクトリにまとめて置いている。`photree <source> <target>` を1回実行すれば、各ファイルに埋め込まれた **実際の撮影日時** を根拠に `<target>/YYYY/YYYY.MM.DD/` へ振り分けられることを期待する。クラウド同期で mtime がリセットされていても、撮影日で正しくフォルダに収まる。source からは処理済みファイルが消える。
+ユーザーは iPhone・デジタルカメラ・AirDrop などから受け取った数百個の写真・動画を1つのステージング用ディレクトリにまとめて置いている。`photree <source> <target>` を1回実行すれば、各ファイルに埋め込まれた **実際の撮影日時** を根拠に `<target>/YYYY/YYYY-MM-DD/` へ振り分けられることを期待する。クラウド同期で mtime がリセットされていても、撮影日で正しくフォルダに収まる。source からは処理済みファイルが消える。
 
 **Why this priority**: 本機能の中核的な価値。これが動かなければツールを作る意味がない。既存の `exiftool` 依存シェルスクリプトを置き換える唯一の動機。
 
-**Independent Test**: 撮影日時のわかっている JPEG・HEIC・MP4・MOV を一時的な source に配置し、`photree` を実行。(a) 各ファイルが正しい `YYYY/YYYY.MM.DD/` に入ること、(b) source からそれらが消えていること、(c) 撮影日は mtime ではなく埋め込みメタデータから取られていること、の3点で検証可能。
+**Independent Test**: 撮影日時のわかっている JPEG・HEIC・MP4・MOV を一時的な source に配置し、`photree` を実行。(a) 各ファイルが正しい `YYYY/YYYY-MM-DD/` に入ること、(b) source からそれらが消えていること、(c) 撮影日は mtime ではなく埋め込みメタデータから取られていること、の3点で検証可能。
 
 **Acceptance Scenarios**:
 
-1. **Given** 撮影日 2025-03-14 の `IMG_1234.HEIC` が source にあり、その mtime は本日である **When** ユーザーが `photree <source> <target>` を実行する **Then** ファイルが `<target>/2025/2025.03.14/IMG_1234.HEIC` に移動し、source からは消える。
-2. **Given** QuickTime `com.apple.quicktime.creationdate` が JST の 2025-04-01 を示す `.mov` が source にある **When** `photree` を実行する **Then** `<target>/2025/2025.04.01/` に格納される (タグをローカル TZ で解釈)。
+1. **Given** 撮影日 2025-03-14 の `IMG_1234.HEIC` が source にあり、その mtime は本日である **When** ユーザーが `photree <source> <target>` を実行する **Then** ファイルが `<target>/2025/2025-03-14/IMG_1234.HEIC` に移動し、source からは消える。
+2. **Given** QuickTime `com.apple.quicktime.creationdate` が JST の 2025-04-01 を示す `.mov` が source にある **When** `photree` を実行する **Then** `<target>/2025/2025-04-01/` に格納される (タグをローカル TZ で解釈)。
 3. **Given** メタデータを抽出できないファイル (例: `eXIf` チャンクを持たない `.png`) が source にある **When** `photree` を実行する **Then** mtime で振り分けられ、verbose モードではフォールバックが mtime であることが記録される。
-4. **Given** target に該当年・日付のディレクトリが未作成 **When** `photree` が処理する **Then** `YYYY/` と `YYYY.MM.DD/` が必要に応じて標準パーミッションで作成される。
+4. **Given** target に該当年・日付のディレクトリが未作成 **When** `photree` が処理する **Then** `YYYY/` と `YYYY-MM-DD/` が必要に応じて標準パーミッションで作成される。
 5. **Given** ローカル SSD 上の source に 1,000 個の混在ファイル **When** `photree` をデフォルト並列度で実行する **Then** 処理速度は 1,000 files/sec 以上 (I/O 律速まで) で、シングルスレッド実行と同じ結果になる。
 
 ---
@@ -42,11 +42,11 @@ iPhone で編集した画像は、画像本体 (例: `IMG_1234.HEIC`) と編集�
 
 **Why this priority**: ペアが壊れると iPhone の編集が静かに失われる。US1 の振り分けフローに直結する正しさ要件であり、v1 で出荷必須。
 
-**Independent Test**: 撮影日 2025-03-14 の `IMG_1234.HEIC` と `IMG_1234.AAE` を source に置いて `photree` を実行し、両方が `<target>/2025/2025.03.14/` に同居することを確認。
+**Independent Test**: 撮影日 2025-03-14 の `IMG_1234.HEIC` と `IMG_1234.AAE` を source に置いて `photree` を実行し、両方が `<target>/2025/2025-03-14/` に同居することを確認。
 
 **Acceptance Scenarios**:
 
-1. **Given** 撮影日 2025-03-14 の `IMG_1234.HEIC` と `IMG_1234.AAE` が source にある **When** `photree` が走る **Then** 両方が同じ実行で `<target>/2025/2025.03.14/` に移動する。
+1. **Given** 撮影日 2025-03-14 の `IMG_1234.HEIC` と `IMG_1234.AAE` が source にある **When** `photree` が走る **Then** 両方が同じ実行で `<target>/2025/2025-03-14/` に移動する。
 2. **Given** ペアとなる画像が一切存在しない孤立 `IMG_9999.AAE` が source にある **When** `photree` が走る **Then** その `.AAE` は自身の mtime で振り分けられ、verbose ログに「ペアなし」と記録される。
 3. **Given** `IMG_1234.jpg` (撮影日 2025-03-14) と `IMG_1234.AAE` が source にある **When** `photree` が走る **Then** ステム部のマッチは大文字小文字を区別せず、両方が同じフォルダに入る。
 
@@ -58,7 +58,7 @@ iPhone で編集した画像は、画像本体 (例: `IMG_1234.HEIC`) と編集�
 
 **Why this priority**: ここがないと再実行で (1) 上書きによりデータ消失するか、(2) エラーで止まるかのどちらか。どちらも受容できない。v1 で正しく動く必要がある。
 
-**Independent Test**: target に `<target>/2025/2025.03.14/IMG_1234.jpg` を配置。source に (1) バイト一致の `IMG_1234.jpg` と (2) 同名だが別内容の `IMG_1234.jpg` を置く。2回に分けて実行し、(1) では source が削除され target は不変、(2) では `IMG_1234-2.jpg` として併存されることを確認。
+**Independent Test**: target に `<target>/2025/2025-03-14/IMG_1234.jpg` を配置。source に (1) バイト一致の `IMG_1234.jpg` と (2) 同名だが別内容の `IMG_1234.jpg` を置く。2回に分けて実行し、(1) では source が削除され target は不変、(2) では `IMG_1234-2.jpg` として併存されることを確認。
 
 **Acceptance Scenarios**:
 
@@ -102,7 +102,7 @@ iPhone で編集した画像は、画像本体 (例: `IMG_1234.HEIC`) と編集�
 
 ### User Story 6 — `-r` でネストした source ディレクトリを再帰的に走査する (Priority: P2)
 
-source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`、過去の部分実行で半分だけ整理されたツリー、旅行ごとの日別サブフォルダなど、ネストされた構造もある。`photree -r <source> <target>` で全階層を歩き、各ファイルをトップレベルと同じように扱って `<target>/YYYY/YYYY.MM.DD/` へ整列させる。
+source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`、過去の部分実行で半分だけ整理されたツリー、旅行ごとの日別サブフォルダなど、ネストされた構造もある。`photree -r <source> <target>` で全階層を歩き、各ファイルをトップレベルと同じように扱って `<target>/YYYY/YYYY-MM-DD/` へ整列させる。
 
 **Why this priority**: source がフラットでないケースは実在する。再帰がないとユーザーは事前に手動で DCIM ツリーを平坦化する必要がある。ただしフラット source のフロー (US1) はこれ単体で十分価値があるので、P2。
 
@@ -110,7 +110,7 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 
 **Acceptance Scenarios**:
 
-1. **Given** `<source>/sub1/IMG_A.jpg` (撮影日 2025-05-10) と `<source>/sub2/sub3/IMG_B.mov` (撮影日 2025-06-01) **When** `photree -r <source> <target>` が走る **Then** それぞれ `<target>/2025/2025.05.10/IMG_A.jpg` と `<target>/2025/2025.06.01/IMG_B.mov` に配置される。
+1. **Given** `<source>/sub1/IMG_A.jpg` (撮影日 2025-05-10) と `<source>/sub2/sub3/IMG_B.mov` (撮影日 2025-06-01) **When** `photree -r <source> <target>` が走る **Then** それぞれ `<target>/2025/2025-05-10/IMG_A.jpg` と `<target>/2025/2025-06-01/IMG_B.mov` に配置される。
 2. **Given** 同じネスト構造の source **When** `photree <source> <target>` を `-r` なしで実行する **Then** ネストされたファイルは一切動かず、トップレベルのファイル (あれば) だけが処理される。
 3. **Given** `<source>/Photos.photoslibrary/` に任意のファイルが入っている **When** `photree -r` が走る **Then** `.photoslibrary` パッケージには入らず、中のファイルは一切移動されない。
 4. **Given** 解決後の `<target>` が解決後の `<source>` 配下に位置する (例: target が `<source>/archive/`) **When** `photree -r` が走る **Then** target サブツリーは走査対象から外され、既に振り分け済みのファイルが再取り込みされない。
@@ -126,7 +126,7 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **隠しエントリと symlink**: `.` で始まるファイル **およびディレクトリ** はスキップする。シンボリックリンク (ファイル・ディレクトリ問わず) は決して辿らない。内容を読むことも、指している先を移動させることも、再帰時に降下することもしない。
 - **非対応拡張子**: サポート表にない拡張子 (かつ `.AAE` でもない) のファイルは mtime で振り分ける。RAW (CR2, NEF, ARW) は v1 ではこのバケットに入る。
 - **source が空 or 隠しファイルだけ**: 通常のヘッダと `0 photos/movies imported` を出して exit 0。エラーではない。
-- **target が存在しない or ファイル**: non-zero で終了し、エラー説明を出す。target のトップレベルは作らない (`YYYY/` と `YYYY.MM.DD/` だけ作る)。
+- **target が存在しない or ファイル**: non-zero で終了し、エラー説明を出す。target のトップレベルは作らない (`YYYY/` と `YYYY-MM-DD/` だけ作る)。
 - **FS 跨ぎ copy 中のディスク不足**: 部分コピーを削除して source は不変のまま残す。当該ファイルはエラー報告し、バッチは次に進む。
 - **同じ宛先への並列リネーム競合**: 2ワーカーが同じ衝突先を同時に見つけても、両方が `IMG_1234-2.jpg` を書いてはいけない。最終ファイル名の選択は宛先ディレクトリ単位で serialize する必要がある。
 - **source 内のサブディレクトリ**: デフォルトは非再帰でサブディレクトリは完全無視 (旧シェルスクリプト準拠)。`-r` / `--recursive` 指定時のみ全階層を走査し、FR-033 の除外 (dot-dirs・macOS パッケージ・symlinked dirs・source 配下の target) を適用する。
@@ -172,8 +172,8 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **FR-010**: メタデータ抽出のために `exiftool` その他の外部バイナリを呼び出さないこと。
 
 **宛先パスと移動**
-- **FR-011**: 各ファイルの宛先は `<target>/YYYY/YYYY.MM.DD/<元ファイル名>` とすること。`YYYY`, `MM`, `DD` は解決された撮影日を機械のローカル TZ で解釈して得ること。
-- **FR-012**: 中間ディレクトリ (`YYYY/` と `YYYY.MM.DD/`) は必要に応じて作成すること。target のトップレベル自体は事前に存在している必要がある (ツールは作らない)。
+- **FR-011**: 各ファイルの宛先は `<target>/YYYY/YYYY-MM-DD/<元ファイル名>` とすること。`YYYY`, `MM`, `DD` は解決された撮影日を機械のローカル TZ で解釈して得ること。
+- **FR-012**: 中間ディレクトリ (`YYYY/` と `YYYY-MM-DD/`) は必要に応じて作成すること。target のトップレベル自体は事前に存在している必要がある (ツールは作らない)。
 - **FR-013**: 移動時は元のファイル名 (大文字小文字含む) を保持すること。
 - **FR-014**: source と target が同一 FS なら、移動は atomic rename で行うこと。
 - **FR-015**: source と target が異なる FS なら、copy → stable storage への flush → mtime の復元 → source 削除 の順で行うこと。いずれかの段階で失敗した場合は、source を不変のまま残し、部分コピーは削除すること。
@@ -212,7 +212,7 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **メディアファイル**: source 直下の処理対象エントリ。サポート対象拡張子の写真・動画、または mtime フォールバック経路に落ちる任意ファイル。ファイル名・バイト内容・mtime・(対応形式なら) 埋め込みメタデータから抽出される撮影日を持つ。
 - **`.AAE` サイドカー**: iPhone の編集情報ファイル `<stem>.AAE`。ペア画像と同じ場所に収められる必要がある。固有の撮影日は持たない。
 - **撮影日**: 各メディアファイルに対して FR-005 の優先順位で解決される単一のタイムスタンプ。フォルダ名生成のためにローカル TZ で解釈される。
-- **宛先スロット**: target 配下の `(YYYY, YYYY.MM.DD, filename)` の3つ組。1スロットにはファイル1つ。衝突は FR-019 の内容比較または FR-021 のサフィックス付きリネームで解決する。
+- **宛先スロット**: target 配下の `(YYYY, YYYY-MM-DD, filename)` の3つ組。1スロットにはファイル1つ。衝突は FR-019 の内容比較または FR-021 のサフィックス付きリネームで解決する。
 - **取り込み実行 (Import run)**: ツールの1起動。成功件数・重複スキップ件数・エラー件数のサマリを残す。
 
 ## 成功基準 *(必須)*
@@ -220,7 +220,7 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 ### 計測可能な成果
 
 - **SC-001**: ローカル SSD 上の 1,000 個 JPEG/HEIC/MOV 混在 (合計 ~5 GB) に対して、`photree` の1回実行が 1 秒未満 (≥ 1,000 files/sec) で完了する。既存 `exiftool` 依存スクリプトの ~10〜30 files/sec に対して桁違いの改善。
-- **SC-002**: 撮影日が検証済みの 200 ファイル以上のテストコーパス (iPhone HEIC・iPhone MOV・DSLR JPEG・Android MP4) に対して、100% のファイルがメタデータ上の撮影日が示す正しい `YYYY/YYYY.MM.DD/` に収まる。メタデータから valid な日付が取れない場合に限り mtime で振り分けられる。
+- **SC-002**: 撮影日が検証済みの 200 ファイル以上のテストコーパス (iPhone HEIC・iPhone MOV・DSLR JPEG・Android MP4) に対して、100% のファイルがメタデータ上の撮影日が示す正しい `YYYY/YYYY-MM-DD/` に収まる。メタデータから valid な日付が取れない場合に限り mtime で振り分けられる。
 - **SC-003**: 既に取り込み済みのバッチを再実行しても、target ファイルは一切変更されず、source から重複分が取り除かれる。target ディレクトリの SHA-256 を再実行前後で比較して検証可能。
 - **SC-004**: 同名・別内容の衝突を含むバッチで、既存の target ファイルは1つも上書きされない。全ての既存 target ファイルは実行前後で byte-identical。
 - **SC-005**: 実行環境で外部ランタイム依存ゼロで動作する。配布バイナリを `exiftool` なし・追加共有ライブラリなし (システム C ランタイム以外) のサンドボックスで実行して検証可能。
@@ -240,5 +240,5 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **RAW (`.CR2`, `.NEF`, `.ARW` 等) は v1 では mtime フォールバック**。専用の RAW EXIF パーサは v1 のスコープ外。後続イテレーションで追加可能。
 - **サブディレクトリ再帰は opt-in**: デフォルトは非再帰 (旧シェルスクリプト準拠)。`-r` / `--recursive` で FR-033 の除外付きの無制限深度走査が有効になる。再帰実行後に空になった source サブディレクトリの自動削除は v1 スコープ外 (ディレクトリの骨格は残す)。
 - **GPS ベースの振り分けはスコープ外**。撮影時刻のみ使用し、位置情報は無視する。
-- **target のトップレベルは事前に存在している前提**。ツールは `YYYY/` と `YYYY.MM.DD/` のみ作成する。
+- **target のトップレベルは事前に存在している前提**。ツールは `YYYY/` と `YYYY-MM-DD/` のみ作成する。
 - **旧シェルスクリプト `/Users/alpaca/bin/importphoto`** を `.AAE` ペアリングと source 列挙の基準として用いる (非再帰、`20` で始まる振り分け済みフォルダの skip など)。新ツールは結果として旧スクリプトと機能互換だが、到達手段が異なる (source 内に中間日付フォルダを作らない、`exiftool` に shell out しない)。

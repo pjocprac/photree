@@ -5,7 +5,7 @@
 
 ## Summary
 
-`photree` は `<source_dir>` の写真・動画を撮影日 (EXIF / QuickTime メタデータ、mtime フォールバック) で `<target_dir>/YYYY/YYYY.MM.DD/` 階層へ振り分ける単一バイナリ CLI。既存 Bash スクリプト `/Users/alpaca/bin/importphoto` を Go で再実装する。主な狙いは **(a) `exiftool` 依存排除**、**(b) File Modification Date 誤判定の解消**、**(c) 桁違いの高速化 (目標 ≥1000 files/sec)**。
+`photree` は `<source_dir>` の写真・動画を撮影日 (EXIF / QuickTime メタデータ、mtime フォールバック) で `<target_dir>/YYYY/YYYY-MM-DD/` 階層へ振り分ける単一バイナリ CLI。既存 Bash スクリプト `/Users/alpaca/bin/importphoto` を Go で再実装する。主な狙いは **(a) `exiftool` 依存排除**、**(b) File Modification Date 誤判定の解消**、**(c) 桁違いの高速化 (目標 ≥1000 files/sec)**。
 
 **技術アプローチ**:
 - Go 標準ライブラリのみで EXIF / ISO BMFF (HEIC, MP4/MOV) / PNG `eXIf` をヘッダ数百 KB 読みで自前パース。

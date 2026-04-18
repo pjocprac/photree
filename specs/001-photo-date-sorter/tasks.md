@@ -64,7 +64,7 @@ description: "photree 実装タスク一覧"
 
 ## Phase 3: User Story 1 - 撮影日でフォルダ振り分け (Priority: P1) 🎯 MVP
 
-**Goal**: source 直下の JPEG / HEIC / MP4 / MOV / PNG / その他ファイルを、埋め込みメタデータの撮影日時 (抽出不能なら mtime) で `<target>/YYYY/YYYY.MM.DD/` に移動する。
+**Goal**: source 直下の JPEG / HEIC / MP4 / MOV / PNG / その他ファイルを、埋め込みメタデータの撮影日時 (抽出不能なら mtime) で `<target>/YYYY/YYYY-MM-DD/` に移動する。
 
 **Independent Test**: 撮影日の既知な合成ファイル (JPEG + HEIC + MOV + PNG、各1個ずつ最低) を source に置いて `photree <src> <dst>` を実行し、(a) 各ファイルが正しい日付フォルダに入り、(b) source が空になり、(c) 判定根拠が mtime でなく EXIF/QuickTime メタデータであることを確認する。
 
@@ -114,7 +114,7 @@ description: "photree 実装タスク一覧"
 - [X] T040 [US1] `internal/importer/worker.go` に 1 ファイル処理ルーチン (scanner.MediaFile → capturedate.Resolve → mover.BuildSlot → MkdirAll → mover.Move → Result 返却) を実装
 - [X] T041 [US1] `internal/importer/pipeline.go` に `Run(ctx, cfg, output) (Summary, error)` を実装 — scanner.ScanFlat → worker pool で T040 を並列実行 → Result 集約 → Summary 返却
 - [X] T042 [US1] `cmd/photree/main.go` を更新して T041 を呼び、US1 機能が動く「動くバイナリ」にする
-- [X] T043 [US1] `internal/cli/output.go` のヘッダ出力 (`Run import\n<src> ==> <dst>\n\n`)、per-file 行 (`<name> ==> <YYYY>/<YYYY.MM.DD>/<name>`)、通常サマリを確定 (FR-027)
+- [X] T043 [US1] `internal/cli/output.go` のヘッダ出力 (`Run import\n<src> ==> <dst>\n\n`)、per-file 行 (`<name> ==> <YYYY>/<YYYY-MM-DD>/<name>`)、通常サマリを確定 (FR-027)
 - [X] T044 [P] [US1] `cmd/photree/e2e_us1_test.go` — `t.TempDir` に合成 JPEG/HEIC/MOV/PNG を書いて実バイナリ相当 (`main.run` 直接呼び出し) を走らせ、target 状態 + stdout 出力を検証
 
 **Checkpoint**: US1 単体で MVP 成立。撮影日で振り分けができる。`.AAE` も衝突も dry-run もまだだが、中核価値は出荷可能。
@@ -125,7 +125,7 @@ description: "photree 実装タスク一覧"
 
 **Goal**: iPhone 編集情報 `.AAE` をペア画像と同じ日付フォルダへ移動する。
 
-**Independent Test**: 撮影日既知の `IMG_1234.HEIC` と `IMG_1234.AAE` を source に置いて `photree` を実行し、両方が同じ `<target>/YYYY/YYYY.MM.DD/` に収まることを確認。ペアなし `.AAE` は自身の mtime にフォールバック。
+**Independent Test**: 撮影日既知の `IMG_1234.HEIC` と `IMG_1234.AAE` を source に置いて `photree` を実行し、両方が同じ `<target>/YYYY/YYYY-MM-DD/` に収まることを確認。ペアなし `.AAE` は自身の mtime にフォールバック。
 
 - [X] T045 [US2] `internal/scanner/aae.go` に `PairAAE(files []*MediaFile)` を実装 — 同じ親ディレクトリ内で、AAE でないファイルを stem 小文字でマップ化し、AAE エントリの `Pair` を設定 (FR-016)
 - [X] T046 [US2] `internal/scanner/scan.go` の走査結果に対し T045 を pre-scan として呼ぶフローを追加 (pipeline 側から scanner にまとめる)
@@ -141,7 +141,7 @@ description: "photree 実装タスク一覧"
 
 **Goal**: 宛先に既存ファイルがあるとき、byte-identical なら source 削除、別内容なら `-N` サフィックスでリネーム保存。
 
-**Independent Test**: target に `<target>/2025/2025.03.14/IMG_1234.jpg` をプリセットし、(1) byte-identical な `IMG_1234.jpg` を取り込む → source 削除・target 不変、(2) 同名別内容の `IMG_1234.jpg` を取り込む → `IMG_1234-2.jpg` に保存。
+**Independent Test**: target に `<target>/2025/2025-03-14/IMG_1234.jpg` をプリセットし、(1) byte-identical な `IMG_1234.jpg` を取り込む → source 削除・target 不変、(2) 同名別内容の `IMG_1234.jpg` を取り込む → `IMG_1234-2.jpg` に保存。
 
 - [X] T050 [P] [US3] `internal/mover/hash.go` に `AreIdentical(pathA, pathB string, size int64) (bool, error)` を実装 — サイズ短絡 → SHA-256 ストリーミング両並行 (research.md §7)
 - [X] T051 [P] [US3] `internal/mover/hash_test.go` — 同一内容 / サイズ違い / 同サイズ別内容 のケース

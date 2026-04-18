@@ -1,6 +1,6 @@
 # photree
 
-写真・動画を撮影日で `YYYY/YYYY.MM.DD/` 階層に振り分ける CLI ツール。既存の Bash スクリプト `importphoto` を Go で再実装し、`exiftool` 非依存・mtime 誤判定なし・高速化 (~8000 files/sec on Apple M1 Max) を達成する。
+写真・動画を撮影日で `YYYY/YYYY-MM-DD/` 階層に振り分ける CLI ツール。既存の Bash スクリプト `importphoto` を Go で再実装し、`exiftool` 非依存・mtime 誤判定なし・高速化 (~8000 files/sec on Apple M1 Max) を達成する。
 
 ## 特徴
 
@@ -47,9 +47,9 @@ $ photree ~/Downloads/AirDrop ~/Archive/photos
 Run import
 /Users/alpaca/Downloads/AirDrop ==> /Users/alpaca/Archive/photos
 
-IMG_1234.HEIC ==> 2025/2025.03.14/IMG_1234.HEIC
-IMG_1234.AAE  ==> 2025/2025.03.14/IMG_1234.AAE
-MOV_5678.mov  ==> 2025/2025.04.01/MOV_5678.mov
+IMG_1234.HEIC ==> 2025/2025-03-14/IMG_1234.HEIC
+IMG_1234.AAE  ==> 2025/2025-03-14/IMG_1234.AAE
+MOV_5678.mov  ==> 2025/2025-04-01/MOV_5678.mov
 
 3 photos/movies imported (0 skipped as duplicates)
 ```
@@ -59,8 +59,8 @@ $ photree -n ~/Downloads/AirDrop ~/Archive/photos    # まず予定を確認
 [dry-run] Run import
 /Users/alpaca/Downloads/AirDrop ==> /Users/alpaca/Archive/photos
 
-[dry-run] IMG_1234.HEIC -> 2025/2025.03.14/IMG_1234.HEIC
-[dry-run] IMG_5678.jpg  -> 2025/2025.03.14/IMG_5678-2.jpg (renamed: collision)
+[dry-run] IMG_1234.HEIC -> 2025/2025-03-14/IMG_1234.HEIC
+[dry-run] IMG_5678.jpg  -> 2025/2025-03-14/IMG_5678-2.jpg (renamed: collision)
 [dry-run] IMG_9999.jpg  -> SKIP (duplicate of existing)
 
 [dry-run] 2 photos/movies would be imported (1 would be skipped as duplicates)

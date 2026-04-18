@@ -62,9 +62,9 @@ go build -o bin/photree ./cmd/photree
 Run import
 /Users/you/Downloads/inbox ==> /Volumes/archive/photos
 
-IMG_1234.HEIC ==> 2025/2025.03.14/IMG_1234.HEIC
-IMG_1234.AAE  ==> 2025/2025.03.14/IMG_1234.AAE
-MOV_5678.mov  ==> 2025/2025.04.01/MOV_5678.mov
+IMG_1234.HEIC ==> 2025/2025-03-14/IMG_1234.HEIC
+IMG_1234.AAE  ==> 2025/2025-03-14/IMG_1234.AAE
+MOV_5678.mov  ==> 2025/2025-04-01/MOV_5678.mov
 
 3 photos/movies imported (0 skipped as duplicates)
 ```
@@ -75,8 +75,8 @@ MOV_5678.mov  ==> 2025/2025.04.01/MOV_5678.mov
 [dry-run] Run import
 /Users/you/Downloads/inbox ==> /Volumes/archive/photos
 
-[dry-run] IMG_1234.HEIC -> 2025/2025.03.14/IMG_1234.HEIC
-[dry-run] IMG_5678.jpg  -> 2025/2025.03.14/IMG_5678-2.jpg (renamed: collision)
+[dry-run] IMG_1234.HEIC -> 2025/2025-03-14/IMG_1234.HEIC
+[dry-run] IMG_5678.jpg  -> 2025/2025-03-14/IMG_5678-2.jpg (renamed: collision)
 [dry-run] IMG_9999.jpg  -> SKIP (duplicate of existing)
 
 [dry-run] 2 photos/movies would be imported (1 would be skipped as duplicates)
@@ -141,7 +141,7 @@ ls /tmp/photree-dst/
 cp ~/Pictures/iPhone/IMG_1234.HEIC /tmp/photree-src/
 cp ~/Pictures/iPhone/IMG_1234.AAE /tmp/photree-src/
 ./bin/photree /tmp/photree-src /tmp/photree-dst
-ls /tmp/photree-dst/2025/2025.03.14/
+ls /tmp/photree-dst/2025/2025-03-14/
 # IMG_1234.HEIC と IMG_1234.AAE が両方あること
 ```
 
@@ -194,7 +194,7 @@ alias importphoto='photree'
 ```
 
 既存アーカイブに対する互換性:
-- 旧スクリプトと同じ `YYYY/YYYY.MM.DD/` 階層を使うので、**既存の target ディレクトリにそのまま重ねて使える**。
+- 旧スクリプトと同じ `YYYY/YYYY-MM-DD/` 階層を使うので、**既存の target ディレクトリにそのまま重ねて使える**。
 - ただし旧スクリプトは `exiftool` の File Modification Date を使っていたため、クラウド同期後に取り込んだファイルは実撮影日と違う日付フォルダに入っている可能性がある。気になる場合は `photree -r <既存のアーカイブ> <新しい target>` で再振り分け可能 (同じパスを source/target にすることは FR-001 で禁止されているため、別ディレクトリに抜き直す形になる)。
 
 ---

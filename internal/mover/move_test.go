@@ -110,10 +110,10 @@ func TestBuildSlot_Formatting(t *testing.T) {
 	if slot.Year != "2025" {
 		t.Errorf("year: %q", slot.Year)
 	}
-	if slot.Day != "2025.03.14" {
+	if slot.Day != "2025-03-14" {
 		t.Errorf("day: %q", slot.Day)
 	}
-	if slot.RelativePath() != filepath.Join("2025", "2025.03.14", "IMG_1234.HEIC") {
+	if slot.RelativePath() != filepath.Join("2025", "2025-03-14", "IMG_1234.HEIC") {
 		t.Errorf("RelativePath: %q", slot.RelativePath())
 	}
 }

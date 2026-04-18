@@ -18,7 +18,7 @@ func Test_US3_DuplicateIsSkippedAndSourceDeleted(t *testing.T) {
 	dst := t.TempDir()
 
 	// 宛先に既存ファイルを事前配置 (撮影日 2025-03-14)
-	preExisting := filepath.Join(dst, "2025", "2025.03.14", "IMG_1234.jpg")
+	preExisting := filepath.Join(dst, "2025", "2025-03-14", "IMG_1234.jpg")
 	if err := os.MkdirAll(filepath.Dir(preExisting), 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func Test_US3_DifferentContentRenamedWithSuffix(t *testing.T) {
 	dst := t.TempDir()
 
 	// 既存 IMG_1234.jpg (撮影日 2025-03-14、別内容 A)
-	targetDir := filepath.Join(dst, "2025", "2025.03.14")
+	targetDir := filepath.Join(dst, "2025", "2025-03-14")
 	if err := os.MkdirAll(targetDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func Test_US3_SuffixChain(t *testing.T) {
 	src := t.TempDir()
 	dst := t.TempDir()
 
-	dir := filepath.Join(dst, "2025", "2025.03.14")
+	dir := filepath.Join(dst, "2025", "2025-03-14")
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +133,7 @@ func Test_US3_IdempotentRerun(t *testing.T) {
 	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
 		t.Fatalf("first run failed: %v", stderr.String())
 	}
-	target := filepath.Join(dst, "2025", "2025.03.14", "IMG_5555.jpg")
+	target := filepath.Join(dst, "2025", "2025-03-14", "IMG_5555.jpg")
 	hashAfterFirst := sha256sum(t, target)
 
 	// 同じファイルを再度 source に置いて再実行

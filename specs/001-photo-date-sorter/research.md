@@ -187,7 +187,7 @@
 - いずれも最終的にローカル TZ で `YYYY`/`MM`/`DD` を取り出してフォルダ名を組む (FR-011、Assumptions の TZ 条項)。
 
 **Rationale**:
-- Go の `time` パッケージは zone-aware。IANA TZ データベースを埋め込んだローカル TZ で `Format("2006/2006.01.02")` 等の整形が簡潔。
+- Go の `time` パッケージは zone-aware。IANA TZ データベースを埋め込んだローカル TZ で `Format("2006/2006-01-02")` 等の整形が簡潔。
 - `LoadLocation` は使わない (OS の `TZ` env var / `/etc/localtime` に従う)。
 
 ---

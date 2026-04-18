@@ -17,7 +17,7 @@ photree [options] <source_dir> <target_dir>
 | 名前 | 必須 | 説明 |
 |------|------|------|
 | `source_dir` | Yes | 取り込み元。存在するディレクトリ。相対パスは CWD 基準で解決。シンボリックリンクは正準パスまで辿る。 |
-| `target_dir` | Yes | 取り込み先。存在するディレクトリ。`YYYY/` と `YYYY.MM.DD/` は自動作成されるが、トップレベル自体は事前に存在必須。 |
+| `target_dir` | Yes | 取り込み先。存在するディレクトリ。`YYYY/` と `YYYY-MM-DD/` は自動作成されるが、トップレベル自体は事前に存在必須。 |
 
 ### オプション
 
@@ -55,14 +55,14 @@ Run import
 
 **Per-file 行** (stdout、成功1件ごとに1行。並列時は完了順、行アトミック):
 ```
-<filename> ==> <YYYY>/<YYYY.MM.DD>/<final-filename>
+<filename> ==> <YYYY>/<YYYY-MM-DD>/<final-filename>
 ```
 
 `-v` 付きの場合は末尾に `[<source>]` を追記 (例: `[SubSecDateTimeOriginal]`, `[mvhd]`, `[mtime]`)。
 
 **衝突リネーム時**:
 ```
-<filename> ==> <YYYY>/<YYYY.MM.DD>/<stem>-N<ext> (renamed: collision)
+<filename> ==> <YYYY>/<YYYY-MM-DD>/<stem>-N<ext> (renamed: collision)
 ```
 
 **重複スキップ時**:
@@ -90,8 +90,8 @@ SIGINT で中断された場合は先頭に `[interrupted] ` を付加:
 ヘッダは通常モードと同じ (ただし "Run import" は `[dry-run] Run import` に変更)。Per-file 行は `[dry-run]` プレフィックスを付け、実アクションは発生しない:
 
 ```
-[dry-run] <filename> -> <YYYY>/<YYYY.MM.DD>/<final-filename>
-[dry-run] <filename> -> <YYYY>/<YYYY.MM.DD>/<stem>-N<ext> (renamed: collision)
+[dry-run] <filename> -> <YYYY>/<YYYY-MM-DD>/<final-filename>
+[dry-run] <filename> -> <YYYY>/<YYYY-MM-DD>/<stem>-N<ext> (renamed: collision)
 [dry-run] <filename> -> SKIP (duplicate of existing)
 ```
 
@@ -112,7 +112,7 @@ SIGINT で中断された場合は先頭に `[interrupted] ` を付加:
 
 例:
 ```
-IMG_1234.jpg: failed to create target directory /target/2025/2025.03.14: permission denied
+IMG_1234.jpg: failed to create target directory /target/2025/2025-03-14: permission denied
 broken.heic: EXIF parse error at offset 1024: malformed IFD
 ```
 

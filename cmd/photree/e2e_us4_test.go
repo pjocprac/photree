@@ -25,7 +25,7 @@ func Test_US4_DryRunBitIdentical(t *testing.T) {
 	writeFile(t, filepath.Join(src, "B.jpg"), contentB)
 
 	// target に既存: A と同内容 (dry-run で duplicate 判定されるはず、削除してはいけない)
-	existingDir := filepath.Join(dst, "2025", "2025.03.14")
+	existingDir := filepath.Join(dst, "2025", "2025-03-14")
 	if err := os.MkdirAll(existingDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -54,7 +54,7 @@ func Test_US4_DryRunBitIdentical(t *testing.T) {
 		t.Errorf("expected SKIP for A.jpg: %q", out)
 	}
 	// B は通常移動予定
-	if !strings.Contains(out, "B.jpg -> 2025/2025.06.01/B.jpg") {
+	if !strings.Contains(out, "B.jpg -> 2025/2025-06-01/B.jpg") {
 		t.Errorf("expected B.jpg dry-run move line: %q", out)
 	}
 	// サマリは "would be imported" 形式
@@ -86,7 +86,7 @@ func Test_US4_DryRunShowsRenameLabel(t *testing.T) {
 	incoming := append([]byte{}, existing...)
 	incoming = append(incoming, []byte("trailer")...)
 
-	targetDir := filepath.Join(dst, "2025", "2025.03.14")
+	targetDir := filepath.Join(dst, "2025", "2025-03-14")
 	if err := os.MkdirAll(targetDir, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func Test_US4_DryRunShowsRenameLabel(t *testing.T) {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 	out := stdout.String()
-	if !strings.Contains(out, "X.jpg -> 2025/2025.03.14/X-2.jpg") {
+	if !strings.Contains(out, "X.jpg -> 2025/2025-03-14/X-2.jpg") {
 		t.Errorf("expected X-2.jpg dry-run: %q", out)
 	}
 	if !strings.Contains(out, "(renamed: collision)") {

@@ -1,4 +1,4 @@
-// Command photree は写真・動画を撮影日で YYYY/YYYY.MM.DD/ 階層に振り分ける CLI。
+// Command photree は写真・動画を撮影日で YYYY/YYYY-MM-DD/ 階層に振り分ける CLI。
 //
 // 詳細仕様は specs/001-photo-date-sorter/ を参照。
 package main
@@ -16,7 +16,7 @@ import (
 
 const usageText = `Usage: photree [options] <source_dir> <target_dir>
 
-Sort photos and videos by capture date into <target_dir>/YYYY/YYYY.MM.DD/.
+Sort photos and videos by capture date into <target_dir>/YYYY/YYYY-MM-DD/.
 
 Options:
   -n, --dry-run        Show planned actions without modifying the filesystem

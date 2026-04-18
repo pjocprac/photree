@@ -95,8 +95,8 @@ func TestScanRecursive_SkipsSymlinkDirs(t *testing.T) {
 func TestScanRecursive_SkipsTargetSubtreeInsideSource(t *testing.T) {
 	src := t.TempDir()
 	dst := filepath.Join(src, "archive")
-	must(t, os.MkdirAll(filepath.Join(dst, "2024", "2024.01.01"), 0755))
-	must(t, os.WriteFile(filepath.Join(dst, "2024", "2024.01.01", "already.jpg"), []byte("a"), 0644))
+	must(t, os.MkdirAll(filepath.Join(dst, "2024", "2024-01-01"), 0755))
+	must(t, os.WriteFile(filepath.Join(dst, "2024", "2024-01-01", "already.jpg"), []byte("a"), 0644))
 	must(t, os.WriteFile(filepath.Join(src, "new.jpg"), []byte("n"), 0644))
 
 	files, err := ScanRecursive(src, dst)

@@ -9,7 +9,7 @@ import (
 )
 
 func slotFor(root, name string) DestinationSlot {
-	return BuildSlot(root, time.Date(2025, 3, 14, 12, 0, 0, 0, time.Local), name)
+	return BuildSlot(root, time.Date(2025, 3, 14, 12, 0, 0, 0, time.Local), name, GranularityDay)
 }
 
 func TestCollisionResolver_NoConflict(t *testing.T) {

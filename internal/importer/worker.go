@@ -25,7 +25,7 @@ func processFile(ctx context.Context, cfg RunConfig, resolver *mover.CollisionRe
 	} else {
 		capRes = capturedate.Resolve(mf)
 	}
-	slot := mover.BuildSlot(cfg.Target, capRes.Time, mf.Name())
+	slot := mover.BuildSlot(cfg.Target, capRes.Time, mf.Name(), cfg.Granularity)
 
 	if cfg.DryRun {
 		// FS を変更しない (FR-023, SC-006)。ただし collision 判定 (read-only) は
@@ -69,14 +69,17 @@ func processFile(ctx context.Context, cfg RunConfig, resolver *mover.CollisionRe
 
 	if resolution.IsDuplicate {
 		// FR-020: 既存と byte-identical → source を削除し、target は不変。
-		if err := os.Remove(mf.SourcePath); err != nil {
-			return Result{
-				File:      mf,
-				Capture:   capRes,
-				Slot:      slot,
-				Outcome:   OutcomeFailed,
-				FinalPath: resolution.FinalPath,
-				Err:       fmt.Errorf("remove duplicate source %s: %w", mf.SourcePath, err),
+		// FR-040: --copy モードでは source を保持する (削除しない)。
+		if !cfg.Copy {
+			if err := os.Remove(mf.SourcePath); err != nil {
+				return Result{
+					File:      mf,
+					Capture:   capRes,
+					Slot:      slot,
+					Outcome:   OutcomeFailed,
+					FinalPath: resolution.FinalPath,
+					Err:       fmt.Errorf("remove duplicate source %s: %w", mf.SourcePath, err),
+				}
 			}
 		}
 		return Result{
@@ -94,14 +97,21 @@ func processFile(ctx context.Context, cfg RunConfig, resolver *mover.CollisionRe
 		outcome = OutcomeRenamed
 	}
 
-	if err := mover.Move(mf.SourcePath, resolution.FinalPath); err != nil {
+	// FR-040: --copy なら source を残して複製。既定は従来通り move。
+	var transferErr error
+	if cfg.Copy {
+		transferErr = mover.Copy(mf.SourcePath, resolution.FinalPath)
+	} else {
+		transferErr = mover.Move(mf.SourcePath, resolution.FinalPath)
+	}
+	if transferErr != nil {
 		return Result{
 			File:      mf,
 			Capture:   capRes,
 			Slot:      slot,
 			Outcome:   OutcomeFailed,
 			FinalPath: resolution.FinalPath,
-			Err:       err,
+			Err:       transferErr,
 		}
 	}
 

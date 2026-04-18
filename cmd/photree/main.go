@@ -9,10 +9,16 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime"
 
 	"github.com/pjocprac/photree/internal/cli"
 	"github.com/pjocprac/photree/internal/importer"
+	"github.com/pjocprac/photree/internal/mover"
 )
+
+// Version はビルド時に -ldflags "-X main.Version=..." で注入される。
+// 注入されていない場合は "dev"。FR-038。
+var Version = "dev"
 
 const usageText = `Usage: photree [options] <source_dir> <target_dir>
 
@@ -24,6 +30,10 @@ Options:
   -j, --jobs N         Parallel workers (default: number of logical CPUs)
   -r, --recursive      Recurse into subdirectories
   -y, --yes            Skip the pre-run confirmation prompt
+  -q, --quiet          Suppress per-file output (keep header and summary)
+      --copy           Copy files instead of moving (source is preserved)
+      --group-by G     Destination granularity: day (default) | month | year
+  -V, --version        Show version and exit
   -h, --help           Show this help
 
 Exit codes:
@@ -35,6 +45,11 @@ Exit codes:
 
 func main() {
 	os.Exit(run(os.Args[0], os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
+}
+
+// versionString は `-V` で出す 1 行を返す。
+func versionString() string {
+	return fmt.Sprintf("photree %s (%s %s/%s)", Version, runtime.Version(), runtime.GOOS, runtime.GOARCH)
 }
 
 // run は main から独立して呼べるエントリポイント。
@@ -49,6 +64,17 @@ func run(progName string, args []string, stdin io.Reader, stdout, stderr io.Writ
 			return 0
 		}
 		fmt.Fprintf(stderr, "photree: %s\n%s", err.Error(), usageText)
+		return 2
+	}
+	if cfg.Version {
+		fmt.Fprintln(stdout, versionString())
+		return 0
+	}
+
+	gran, err := mover.ParseGranularity(cfg.GroupBy)
+	if err != nil {
+		// cli.Parse 側で検証済みなので到達しない想定だが保険。
+		fmt.Fprintf(stderr, "photree: %s\n", err.Error())
 		return 2
 	}
 
@@ -67,7 +93,6 @@ func run(progName string, args []string, stdin io.Reader, stdout, stderr io.Writ
 		return 2
 	}
 
-	// 実行前確認 (FR-036/037)。dry-run は FS を一切変更しないので skip。
 	if !cfg.DryRun {
 		req := cli.ConfirmRunRequest{ResolvedSrc: resolvedSrc, Target: targetRes}
 		proceed, code := runConfirmation(cfg, stdin, stdout, stderr, req)
@@ -86,7 +111,6 @@ func run(progName string, args []string, stdin io.Reader, stdout, stderr io.Writ
 		}
 	}
 
-	// SIGINT handling (FR-034)
 	ctx, stop := importer.SetupSignalHandler(context.Background())
 	defer stop()
 
@@ -98,12 +122,15 @@ func run(progName string, args []string, stdin io.Reader, stdout, stderr io.Writ
 	out.Printf("%s ==> %s\n\n", resolvedSrc, targetRes.Resolved)
 
 	runCfg := importer.RunConfig{
-		Source:    resolvedSrc,
-		Target:    targetRes.Resolved,
-		Jobs:      cfg.Jobs,
-		DryRun:    cfg.DryRun,
-		Verbose:   cfg.Verbose,
-		Recursive: cfg.Recursive,
+		Source:      resolvedSrc,
+		Target:      targetRes.Resolved,
+		Jobs:        cfg.Jobs,
+		DryRun:      cfg.DryRun,
+		Verbose:     cfg.Verbose,
+		Recursive:   cfg.Recursive,
+		Quiet:       cfg.Quiet,
+		Copy:        cfg.Copy,
+		Granularity: gran,
 	}
 	summary, runErr := importer.Run(ctx, runCfg, out)
 	out.Println(summary.FormatLine())

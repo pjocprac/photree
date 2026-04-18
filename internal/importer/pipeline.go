@@ -22,12 +22,15 @@ type Output interface {
 
 // RunConfig は 1 回の取り込み実行の設定。cli.Config から main.go が組み立てる。
 type RunConfig struct {
-	Source    string // 解決後絶対パス
-	Target    string // 解決後絶対パス
-	Jobs      int
-	DryRun    bool
-	Verbose   bool
-	Recursive bool
+	Source      string // 解決後絶対パス
+	Target      string // 解決後絶対パス
+	Jobs        int
+	DryRun      bool
+	Verbose     bool
+	Recursive   bool
+	Quiet       bool              // FR-039: per-file 行を抑止
+	Copy        bool              // FR-040: move ではなく copy
+	Granularity mover.Granularity // FR-041: 宛先の粒度 (既定 GranularityDay)
 }
 
 // Run は scanner → worker pool → mover の取り込みパイプラインを実行する。
@@ -49,7 +52,7 @@ func Run(ctx context.Context, cfg RunConfig, output Output) (Summary, error) {
 	// 再帰モード時もペアリングは親ディレクトリ単位 (別サブディレクトリをまたがない) で動く。
 	scanner.PairAAE(files)
 
-	summary := Summary{DryRun: cfg.DryRun}
+	summary := Summary{DryRun: cfg.DryRun, Copy: cfg.Copy}
 	resultCh := make(chan Result, cfg.Jobs*2)
 
 	// 結果集約ゴルーチン: 出力と集計を担当。
@@ -100,7 +103,13 @@ func reportResult(output Output, cfg RunConfig, r Result) {
 	name := r.File.Name()
 
 	if r.Outcome == OutcomeFailed {
+		// エラーは quiet でも出す (FR-039: 不可視失敗を防ぐ)
 		output.Errorf("%s: %s\n", name, r.Err)
+		return
+	}
+
+	if cfg.Quiet {
+		// per-file 行を抑止 (FR-039)。ヘッダ・サマリは呼び出し元で出す。
 		return
 	}
 

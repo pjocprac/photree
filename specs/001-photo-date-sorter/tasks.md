@@ -127,11 +127,11 @@ description: "photree 実装タスク一覧"
 
 **Independent Test**: 撮影日既知の `IMG_1234.HEIC` と `IMG_1234.AAE` を source に置いて `photree` を実行し、両方が同じ `<target>/YYYY/YYYY.MM.DD/` に収まることを確認。ペアなし `.AAE` は自身の mtime にフォールバック。
 
-- [ ] T045 [US2] `internal/scanner/aae.go` に `PairAAE(files []*MediaFile)` を実装 — 同じ親ディレクトリ内で、AAE でないファイルを stem 小文字でマップ化し、AAE エントリの `Pair` を設定 (FR-016)
-- [ ] T046 [US2] `internal/scanner/scan.go` の走査結果に対し T045 を pre-scan として呼ぶフローを追加 (pipeline 側から scanner にまとめる)
-- [ ] T047 [US2] `internal/importer/worker.go` を更新 — `IsAAE && Pair != nil` なら `Pair` の CaptureDate を借用して同じ DestinationSlot を構築。`Pair == nil` の孤立 `.AAE` は mtime にフォールバック (FR-017)
-- [ ] T048 [P] [US2] `internal/scanner/aae_test.go` — 画像+AAE ペア / 孤立 AAE / 大文字小文字違い (`IMG_1234.HEIC` vs `img_1234.aae`) / 同一ステムで拡張子違いの画像2つあるケース
-- [ ] T049 [P] [US2] `cmd/photree/e2e_us2_test.go` — US2 の acceptance scenarios 3 本を e2e で検証
+- [X] T045 [US2] `internal/scanner/aae.go` に `PairAAE(files []*MediaFile)` を実装 — 同じ親ディレクトリ内で、AAE でないファイルを stem 小文字でマップ化し、AAE エントリの `Pair` を設定 (FR-016)
+- [X] T046 [US2] `internal/scanner/scan.go` の走査結果に対し T045 を pre-scan として呼ぶフローを追加 (pipeline 側から scanner にまとめる)
+- [X] T047 [US2] `internal/importer/worker.go` を更新 — `IsAAE && Pair != nil` なら `Pair` の CaptureDate を借用して同じ DestinationSlot を構築。`Pair == nil` の孤立 `.AAE` は mtime にフォールバック (FR-017)
+- [X] T048 [P] [US2] `internal/scanner/aae_test.go` — 画像+AAE ペア / 孤立 AAE / 大文字小文字違い (`IMG_1234.HEIC` vs `img_1234.aae`) / 同一ステムで拡張子違いの画像2つあるケース
+- [X] T049 [P] [US2] `cmd/photree/e2e_us2_test.go` — US2 の acceptance scenarios 3 本を e2e で検証
 
 **Checkpoint**: US1 + US2 = iPhone ダンプに対応できる実用ラインに到達。
 
@@ -143,14 +143,14 @@ description: "photree 実装タスク一覧"
 
 **Independent Test**: target に `<target>/2025/2025.03.14/IMG_1234.jpg` をプリセットし、(1) byte-identical な `IMG_1234.jpg` を取り込む → source 削除・target 不変、(2) 同名別内容の `IMG_1234.jpg` を取り込む → `IMG_1234-2.jpg` に保存。
 
-- [ ] T050 [P] [US3] `internal/mover/hash.go` に `AreIdentical(pathA, pathB string, size int64) (bool, error)` を実装 — サイズ短絡 → SHA-256 ストリーミング両並行 (research.md §7)
-- [ ] T051 [P] [US3] `internal/mover/hash_test.go` — 同一内容 / サイズ違い / 同サイズ別内容 のケース
-- [ ] T052 [US3] `internal/mover/collision.go` に `CollisionResolver` (per-dir mutex + byDir map) を実装 — `AllocateName(dir, stem, ext, incomingPath, size)` で (a) 衝突なし → 元名、(b) byte-identical → `("", true, nil)` = dup、(c) 異内容 → `-N` の最小 N を返す (FR-019/020/021/022、data-model.md §5)
-- [ ] T053 [P] [US3] `internal/mover/collision_test.go` — 衝突なし / dup / `-2` 新規 / `-2,-3,-4` 連鎖 / 並列同ディレクトリの直列化検証
-- [ ] T054 [US3] `internal/importer/result.go` に `Outcome` 型 (`Moved`/`Renamed`/`SkippedDup`/`Failed`) と `Result` 構造体を追加し、`Summary` 集計を更新 (data-model.md §4)
-- [ ] T055 [US3] `internal/importer/worker.go` を更新 — `MkdirAll` 後に `CollisionResolver.AllocateName` を呼び、結果で (a) move 通常、(b) source 削除、(c) rename 移動 を分岐
-- [ ] T056 [US3] `internal/cli/output.go` の per-file フォーマットを拡張 — `(renamed: collision)` / `SKIP (duplicate of existing)` を出せるように (FR-027、contract §出力契約)
-- [ ] T057 [P] [US3] `cmd/photree/e2e_us3_test.go` — US3 の acceptance scenarios 3 本 (特に `-2,-3,-4` 連鎖) + SC-004 の「既存 target 不変」検証
+- [X] T050 [P] [US3] `internal/mover/hash.go` に `AreIdentical(pathA, pathB string, size int64) (bool, error)` を実装 — サイズ短絡 → SHA-256 ストリーミング両並行 (research.md §7)
+- [X] T051 [P] [US3] `internal/mover/hash_test.go` — 同一内容 / サイズ違い / 同サイズ別内容 のケース
+- [X] T052 [US3] `internal/mover/collision.go` に `CollisionResolver` (per-dir mutex + byDir map) を実装 — `AllocateName(dir, stem, ext, incomingPath, size)` で (a) 衝突なし → 元名、(b) byte-identical → `("", true, nil)` = dup、(c) 異内容 → `-N` の最小 N を返す (FR-019/020/021/022、data-model.md §5)
+- [X] T053 [P] [US3] `internal/mover/collision_test.go` — 衝突なし / dup / `-2` 新規 / `-2,-3,-4` 連鎖 / 並列同ディレクトリの直列化検証
+- [X] T054 [US3] `internal/importer/result.go` に `Outcome` 型 (`Moved`/`Renamed`/`SkippedDup`/`Failed`) と `Result` 構造体を追加し、`Summary` 集計を更新 (data-model.md §4)
+- [X] T055 [US3] `internal/importer/worker.go` を更新 — `MkdirAll` 後に `CollisionResolver.AllocateName` を呼び、結果で (a) move 通常、(b) source 削除、(c) rename 移動 を分岐
+- [X] T056 [US3] `internal/cli/output.go` の per-file フォーマットを拡張 — `(renamed: collision)` / `SKIP (duplicate of existing)` を出せるように (FR-027、contract §出力契約)
+- [X] T057 [P] [US3] `cmd/photree/e2e_us3_test.go` — US3 の acceptance scenarios 3 本 (特に `-2,-3,-4` 連鎖) + SC-004 の「既存 target 不変」検証
 
 **Checkpoint**: US1 + US2 + US3 = 仕様 P1 すべて達成。アーカイブツールとして本番運用可能。
 
@@ -162,10 +162,10 @@ description: "photree 実装タスク一覧"
 
 **Independent Test**: `photree --dry-run` 実行前後で source/target のディレクトリツリーが `tar` + SHA-256 でバイト一致すること (SC-006) を確認。
 
-- [ ] T058 [US4] `internal/cli/flags.go` に `-n`/`--dry-run` を追加し `Config.DryRun` に反映 (FR-023)
-- [ ] T059 [US4] `internal/importer/worker.go` を更新 — `cfg.DryRun == true` の場合、`MkdirAll`・`mover.Move`・`os.Remove` を一切呼ばず、collision 判定だけはハッシュで実施 (target は変更しない、read のみ) → Outcome を決定して Result 返却
-- [ ] T060 [US4] `internal/cli/output.go` の dry-run プレフィックス (`[dry-run] Run import`、`[dry-run] <name> -> <dst>`、`[dry-run] <moved> photos/movies would be imported (<dup> would be skipped as duplicates)`) を実装 (FR-028、contract §dry-run モード)
-- [ ] T061 [P] [US4] `cmd/photree/e2e_us4_test.go` — US4 acceptance + SC-006 (source と target のディレクトリツリーの tar.sha256 が実行前後で不変)
+- [X] T058 [US4] `internal/cli/flags.go` に `-n`/`--dry-run` を追加し `Config.DryRun` に反映 (FR-023)
+- [X] T059 [US4] `internal/importer/worker.go` を更新 — `cfg.DryRun == true` の場合、`MkdirAll`・`mover.Move`・`os.Remove` を一切呼ばず、collision 判定だけはハッシュで実施 (target は変更しない、read のみ) → Outcome を決定して Result 返却
+- [X] T060 [US4] `internal/cli/output.go` の dry-run プレフィックス (`[dry-run] Run import`、`[dry-run] <name> -> <dst>`、`[dry-run] <moved> photos/movies would be imported (<dup> would be skipped as duplicates)`) を実装 (FR-028、contract §dry-run モード)
+- [X] T061 [P] [US4] `cmd/photree/e2e_us4_test.go` — US4 acceptance + SC-006 (source と target のディレクトリツリーの tar.sha256 が実行前後で不変)
 
 **Checkpoint**: US4 完成。取り込み前プレビューが可能。
 
@@ -177,12 +177,12 @@ description: "photree 実装タスク一覧"
 
 **Independent Test**: `photree -v` で per-file 行に `[SubSecDateTimeOriginal]` 等の date source が付くこと、`photree -j 1` で並列度 1 になり出力が入力順に安定すること、`photree -h` が usage を出して exit 0 すること。
 
-- [ ] T062 [US5] `internal/cli/flags.go` に `-v`/`--verbose`、`-j N`/`--jobs N` (既定 `runtime.NumCPU()`)、および既に foundational で実装済みの `-h`/`--help` を最終化 (FR-024/025/026)
-- [ ] T063 [US5] `internal/cli/flags.go` で `Jobs < 1` のときエラーで exit 2 とする検証を追加
-- [ ] T064 [US5] `internal/importer/worker.go` / `pipeline.go` を更新 — `cfg.Verbose == true` のとき per-file 行末尾に ` [<CaptureDate.Source>]` (例: `[SubSecDateTimeOriginal]`, `[mvhd]`, `[mtime]`) を追記
-- [ ] T065 [US5] `cmd/photree/usage.go` に usage 文字列 (contracts/cli-contract.md の Usage / Options / Exit Codes セクションを Go 文字列リテラル化) を定義し、`-h` 受信時に出力
-- [ ] T066 [P] [US5] `internal/cli/flags_test.go` — デフォルト値、-j 0 / -j -1 の拒否、-v フラグ、-h フラグの検証
-- [ ] T067 [P] [US5] `cmd/photree/e2e_us5_test.go` — US5 acceptance 3 本 (verbose 出力 / -j 1 入力順 / -h usage + exit 0)
+- [X] T062 [US5] `internal/cli/flags.go` に `-v`/`--verbose`、`-j N`/`--jobs N` (既定 `runtime.NumCPU()`)、および既に foundational で実装済みの `-h`/`--help` を最終化 (FR-024/025/026)
+- [X] T063 [US5] `internal/cli/flags.go` で `Jobs < 1` のときエラーで exit 2 とする検証を追加
+- [X] T064 [US5] `internal/importer/worker.go` / `pipeline.go` を更新 — `cfg.Verbose == true` のとき per-file 行末尾に ` [<CaptureDate.Source>]` (例: `[SubSecDateTimeOriginal]`, `[mvhd]`, `[mtime]`) を追記
+- [X] T065 [US5] `cmd/photree/usage.go` に usage 文字列 (contracts/cli-contract.md の Usage / Options / Exit Codes セクションを Go 文字列リテラル化) を定義し、`-h` 受信時に出力
+- [X] T066 [P] [US5] `internal/cli/flags_test.go` — デフォルト値、-j 0 / -j -1 の拒否、-v フラグ、-h フラグの検証
+- [X] T067 [P] [US5] `cmd/photree/e2e_us5_test.go` — US5 acceptance 3 本 (verbose 出力 / -j 1 入力順 / -h usage + exit 0)
 
 **Checkpoint**: P3 機能完備。
 
@@ -194,13 +194,13 @@ description: "photree 実装タスク一覧"
 
 **Independent Test**: ネストした source (2+ 階層) に `.photoslibrary` ダミー混在。`photree -r` で全階層の eligible ファイルが target に集約される一方、`.photoslibrary` 中身は不変。`photree` (無 `-r`) だとネスト配下は不変。
 
-- [ ] T068 [US6] `internal/cli/flags.go` に `-r`/`--recursive` を追加し `Config.Recursive` に反映 (FR-032)
-- [ ] T069 [P] [US6] `internal/scanner/exclude.go` に macOS パッケージ拡張子定数 (`.photoslibrary`, `.app`, `.bundle`, `.framework`, `.aplibrary`, `.pkg`) と `IsPackageDir(name string) bool` を実装 (FR-033b)
-- [ ] T070 [US6] `internal/scanner/scan.go` に `ScanRecursive(resolvedSrc, resolvedDst string) ([]*MediaFile, error)` を実装 — `filepath.WalkDir` ベース、skip 条件: (a) dot-dir、(b) `IsPackageDir`、(c) symlink dir (`os.Lstat` で判定)、(d) 現在のパスが `resolvedDst` と等しいか子孫 (FR-033)
-- [ ] T071 [US6] `internal/importer/pipeline.go` を更新 — `cfg.Recursive` で `ScanFlat` と `ScanRecursive` を切り替え。AAE pre-scan (T045) は各親ディレクトリ単位で集計し、別サブディレクトリ間の誤ペアリングを防ぐ (FR-016)
-- [ ] T072 [P] [US6] `internal/scanner/recursive_test.go` — ネスト走査 / dot-dir skip / `.photoslibrary` skip / symlink dir skip / target-within-source cycle 回避
-- [ ] T073 [P] [US6] `internal/scanner/aae_test.go` に再帰モードの per-directory pairing ケース追加 (別サブディレクトリで同一 stem の画像があってもペアリングしない)
-- [ ] T074 [P] [US6] `cmd/photree/e2e_us6_test.go` — US6 acceptance 5 本 (ネスト移動 / `-r` なしでの無変化 / `.photoslibrary` 保護 / cycle 回避 / 空ディレクトリ残存)
+- [X] T068 [US6] `internal/cli/flags.go` に `-r`/`--recursive` を追加し `Config.Recursive` に反映 (FR-032)
+- [X] T069 [P] [US6] `internal/scanner/exclude.go` に macOS パッケージ拡張子定数 (`.photoslibrary`, `.app`, `.bundle`, `.framework`, `.aplibrary`, `.pkg`) と `IsPackageDir(name string) bool` を実装 (FR-033b)
+- [X] T070 [US6] `internal/scanner/scan.go` に `ScanRecursive(resolvedSrc, resolvedDst string) ([]*MediaFile, error)` を実装 — `filepath.WalkDir` ベース、skip 条件: (a) dot-dir、(b) `IsPackageDir`、(c) symlink dir (`os.Lstat` で判定)、(d) 現在のパスが `resolvedDst` と等しいか子孫 (FR-033)
+- [X] T071 [US6] `internal/importer/pipeline.go` を更新 — `cfg.Recursive` で `ScanFlat` と `ScanRecursive` を切り替え。AAE pre-scan (T045) は各親ディレクトリ単位で集計し、別サブディレクトリ間の誤ペアリングを防ぐ (FR-016)
+- [X] T072 [P] [US6] `internal/scanner/recursive_test.go` — ネスト走査 / dot-dir skip / `.photoslibrary` skip / symlink dir skip / target-within-source cycle 回避
+- [X] T073 [P] [US6] `internal/scanner/aae_test.go` に再帰モードの per-directory pairing ケース追加 (別サブディレクトリで同一 stem の画像があってもペアリングしない)
+- [X] T074 [P] [US6] `cmd/photree/e2e_us6_test.go` — US6 acceptance 5 本 (ネスト移動 / `-r` なしでの無変化 / `.photoslibrary` 保護 / cycle 回避 / 空ディレクトリ残存)
 
 **Checkpoint**: 全 6 ストーリー独立に動作。v1 機能要件完成。
 

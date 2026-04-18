@@ -60,6 +60,7 @@ make install      # $GOBIN へコピー
 - **SIGINT**: 1 回目で in-flight を完結させ exit 130、2 回目で即時強制終了
 - **mtime 保持**: 跨 FS copy でも `os.Chtimes` で復元 (FR-035)
 - **AAE ペア**: 同じ親ディレクトリ内限定 (再帰時も)
+- **Live Photo ペア** (FR-042): `.MOV` が同ステムの画像 (HEIC/HEIF/JPG/JPEG/PNG) にペア付け。borrow は `mf.Pair != nil` で判定 (AAE と Live Photo 両方をカバー)、種別判定はもう使わない
 - **source/target 交差**: `source == target` と `source ⊂ target` は起動時エラー (`target ⊂ source` は FR-033d で走査除外)
 - **並列出力**: 行アトミックのみ保証、順序は非決定的
 - **実行前確認** (FR-036/037): 非 dry-run 時は `source → target` を提示して `[Y/n]` 確認。target 未存在ならキャレット行で作成範囲を明示し確認後に `MkdirAll`。`-y`/`--yes` で確認スキップ、非 TTY で `-y` 無しは exit 2

@@ -1,6 +1,6 @@
 # photree
 
-写真・動画を撮影日で `YYYY/YYYY-MM-DD/` 階層に振り分ける CLI ツール。既存の Bash スクリプト `importphoto` を Go で再実装し、`exiftool` 非依存・mtime 誤判定なし・高速化 (~8000 files/sec on Apple M1 Max) を達成する。
+写真・動画を撮影日で `YYYY/YYYY-MM-DD/` 階層に振り分ける CLI ツール。`exiftool` 非依存、mtime に頼らず EXIF / QuickTime メタデータから撮影日時を直接抽出、並列処理で高速 (~8000 files/sec on Apple M1 Max)。Go 標準ライブラリのみ、単一バイナリで配布可能。
 
 ## 特徴
 
@@ -65,7 +65,7 @@ Proceed and create missing directories? [Y/n]
 ```
 $ photree ~/Downloads/AirDrop ~/Archive/photos
 Run import
-/Users/alpaca/Downloads/AirDrop ==> /Users/alpaca/Archive/photos
+/Users/you/Downloads/AirDrop ==> /Users/you/Archive/photos
 
 IMG_1234.HEIC ==> 2025/2025-03-14/IMG_1234.HEIC
 IMG_1234.AAE  ==> 2025/2025-03-14/IMG_1234.AAE
@@ -77,7 +77,7 @@ MOV_5678.mov  ==> 2025/2025-04-01/MOV_5678.mov
 ```
 $ photree -n ~/Downloads/AirDrop ~/Archive/photos    # まず予定を確認
 [dry-run] Run import
-/Users/alpaca/Downloads/AirDrop ==> /Users/alpaca/Archive/photos
+/Users/you/Downloads/AirDrop ==> /Users/you/Archive/photos
 
 [dry-run] IMG_1234.HEIC -> 2025/2025-03-14/IMG_1234.HEIC
 [dry-run] IMG_5678.jpg  -> 2025/2025-03-14/IMG_5678-2.jpg (renamed: collision)
@@ -121,6 +121,6 @@ Windows は v1 で未サポート (`os.Rename` と `os.Chtimes` の semantics �
 
 ## スコープ外 (将来検討)
 
-- RAW (CR2, NEF, ARW) の自前 EXIF パース — 現在は mtime フォールバック
-- GPS (撮影場所) による振り分け
-- 取り込み先の copy モード (現在は常に move)
+- GPS (撮影場所) による振り分け・フォルダ命名
+- Google Takeout の `.json` サイドカーとのペアリング
+- 実行ログの JSON 出力と `--undo` による取り消し

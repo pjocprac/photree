@@ -23,7 +23,7 @@ go version
 ## ビルド
 
 ```bash
-cd /Users/alpaca/work/photree
+cd /path/to/photree
 go build -o bin/photree ./cmd/photree
 ```
 
@@ -182,20 +182,16 @@ echo $?   # 130
 
 ---
 
-## 本番導入 (既存 `importphoto` からの乗り換え)
+## 本番導入
 
 ```bash
-# 既存の Bash ラッパーを photree に置き換え
-mv ~/bin/importphoto ~/bin/importphoto.bak
-cp bin/photree ~/bin/photree
-
-# alias で旧名を残す (任意)
-alias importphoto='photree'
+# ビルドした単一バイナリを PATH の通った場所へ配置
+make install   # 既定では $GOBIN (または $HOME/bin) へコピー
 ```
 
-既存アーカイブに対する互換性:
-- 旧スクリプトと同じ `YYYY/YYYY-MM-DD/` 階層を使うので、**既存の target ディレクトリにそのまま重ねて使える**。
-- ただし旧スクリプトは `exiftool` の File Modification Date を使っていたため、クラウド同期後に取り込んだファイルは実撮影日と違う日付フォルダに入っている可能性がある。気になる場合は `photree -r <既存のアーカイブ> <新しい target>` で再振り分け可能 (同じパスを source/target にすることは FR-001 で禁止されているため、別ディレクトリに抜き直す形になる)。
+既存の `exiftool` ベース / `mtime` ベースのアーカイブに対する互換性:
+- 既存の `YYYY/YYYY-MM-DD/` (または `YYYY/YYYY.MM.DD/` など類似) 階層と重ねて取り込みできる。完全一致の重複は `SKIP (duplicate of existing)`、同名別内容は `-N` サフィックスで保存される。
+- mtime ベースで振り分けられた既存アーカイブは、クラウド同期後に取り込んだファイルが実撮影日と違う日付フォルダに入っている可能性がある。気になる場合は `photree -r <既存アーカイブ> <新しい target>` で再振り分けできる (source/target は別パスにする必要あり — FR-001)。
 
 ---
 

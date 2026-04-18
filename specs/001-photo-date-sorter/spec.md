@@ -3,7 +3,7 @@
 **Feature Branch**: `001-photo-date-sorter`
 **Created**: 2026-04-18
 **Status**: Draft
-**Input**: ユーザー記述: 「photree — 写真・動画を撮影日で振り分ける CLI ツール。既存の Bash スクリプト `/Users/alpaca/bin/importphoto` を Go で再実装し、高速化 (exiftool 非依存) と mtime フォールバックによる誤振り分け解消を達成する。」
+**Input**: 「photree — 写真・動画を撮影日で振り分ける CLI ツール。`exiftool` 依存の既存ワークフローを Go で再実装し、高速化と mtime フォールバックによる誤振り分け解消を達成する。」
 
 ## Clarifications
 
@@ -261,4 +261,4 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **サブディレクトリ再帰は opt-in**: デフォルトは非再帰 (旧シェルスクリプト準拠)。`-r` / `--recursive` で FR-033 の除外付きの無制限深度走査が有効になる。再帰実行後に空になった source サブディレクトリの自動削除は v1 スコープ外 (ディレクトリの骨格は残す)。
 - **GPS ベースの振り分けはスコープ外**。撮影時刻のみ使用し、位置情報は無視する。
 - **target のトップレベルは事前に存在している前提**。ツールは `YYYY/` と `YYYY-MM-DD/` のみ作成する。
-- **旧シェルスクリプト `/Users/alpaca/bin/importphoto`** を `.AAE` ペアリングと source 列挙の基準として用いる (非再帰、`20` で始まる振り分け済みフォルダの skip など)。新ツールは結果として旧スクリプトと機能互換だが、到達手段が異なる (source 内に中間日付フォルダを作らない、`exiftool` に shell out しない)。
+- **挙動の基準**: 非再帰の source 走査、`.AAE` ペアリングは同一ディレクトリ限定、`20` で始まる振り分け済みフォルダの skip といった細かい挙動は、`exiftool` ベースの既存シェルスクリプトの実用パターンを参照している。新実装はそれらと機能互換だが、到達手段は異なる (source 内に中間日付フォルダを作らない、`exiftool` に shell out しない)。

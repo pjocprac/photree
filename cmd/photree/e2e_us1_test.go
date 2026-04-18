@@ -73,7 +73,7 @@ func Test_US1_HEICUsesExifOverMtime(t *testing.T) {
 	dst := t.TempDir()
 	heicPath := filepath.Join(src, "iPhone.HEIC")
 	writeFile(t, heicPath, buildHEIFWithEXIF(t, "2025:07:04 10:00:00"))
-	// mtime を今日にする (importphoto 旧バグをシミュレート)
+	// mtime を今日に偽装 (クラウド同期で mtime が取り込み日にリセットされたケース)
 	now := time.Now()
 	os.Chtimes(heicPath, now, now)
 

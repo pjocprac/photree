@@ -11,6 +11,7 @@ import (
 	"github.com/pjocprac/photree/internal/pngexif"
 	"github.com/pjocprac/photree/internal/quicktime"
 	"github.com/pjocprac/photree/internal/scanner"
+	"github.com/pjocprac/photree/internal/webp"
 )
 
 // Source は FR-005 の優先順位チェーンのどの段階で日付を取得したかを示す。
@@ -86,6 +87,11 @@ func Resolve(mf *scanner.MediaFile) Result {
 	case ".cr3":
 		// FR-044: Canon CR3 は ISO BMFF なので heif パーサを流用。
 		if r, ok := resolveFromCR3(mf.SourcePath); ok {
+			return r
+		}
+	case ".webp":
+		// FR-045: WebP の RIFF コンテナから EXIF チャンクを抽出。
+		if r, ok := resolveFromWebP(mf.SourcePath); ok {
 			return r
 		}
 	}
@@ -175,6 +181,19 @@ func resolveFromPNG(path string) (Result, bool) {
 	}
 	defer f.Close()
 	tiff, err := pngexif.ExtractEXIF(f)
+	if err != nil {
+		return Result{}, false
+	}
+	return resolveFromEXIF(tiff)
+}
+
+func resolveFromWebP(path string) (Result, bool) {
+	f, err := os.Open(path)
+	if err != nil {
+		return Result{}, false
+	}
+	defer f.Close()
+	tiff, err := webp.ExtractEXIF(f)
 	if err != nil {
 		return Result{}, false
 	}

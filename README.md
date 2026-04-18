@@ -5,7 +5,7 @@
 ## 特徴
 
 - **ランタイム依存ゼロ** — `go build` で単一バイナリ、`exiftool` 等の外部ツール不要
-- **撮影日時を正しく拾う** — EXIF (JPEG/HEIC/PNG) と QuickTime (MP4/MOV) を自前パースし、クラウド同期で mtime がリセットされていても本来の撮影日に振り分ける
+- **撮影日時を正しく拾う** — EXIF (JPEG/HEIC/AVIF/PNG/WebP/RAW) と QuickTime (MP4/MOV) を自前パースし、クラウド同期で mtime がリセットされていても本来の撮影日に振り分ける。RAW は CR2/NEF/ARW/DNG/ORF/RW2/RAF/CR3 に対応
 - **高速** — 並列ワーカー + ヘッダ数百 KB のみ読む設計で、ローカル SSD 上 1000 files を 150 ms 未満で処理
 - **安全** — atomic rename / 跨 FS では copy + fsync + chtimes + delete、衝突時は `-N` サフィックスで保存 (上書きしない)、重複は SHA-256 で検出して source を掃除
 - **iPhone フレンドリー** — `.AAE` 編集情報、および Live Photo の `.MOV` (同ステムの HEIC/JPG と自動ペアリング) はペア画像と同じ日付フォルダへ追従

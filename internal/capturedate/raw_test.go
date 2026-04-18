@@ -117,3 +117,69 @@ func buildJPEGWrapper(tiff []byte) []byte {
 	buf.Write([]byte{0xFF, 0xDA, 0x00, 0x02, 0xFF, 0xD9})
 	return buf.Bytes()
 }
+
+func TestResolve_WebP(t *testing.T) {
+	tiff := buildMinimalTIFFWithDTO("2023:09:10 08:15:30")
+	data := buildWebPWithEXIF(tiff)
+
+	dir := t.TempDir()
+	path := filepath.Join(dir, "photo.webp")
+	if err := os.WriteFile(path, data, 0644); err != nil {
+		t.Fatal(err)
+	}
+	info, _ := os.Stat(path)
+	mf := &scanner.MediaFile{SourcePath: path, Ext: ".webp", ModTime: info.ModTime()}
+	got := Resolve(mf)
+	if got.Time.Year() != 2023 || int(got.Time.Month()) != 9 {
+		t.Errorf("WebP: unexpected time %v (source=%v)", got.Time, got.Source)
+	}
+}
+
+func TestResolve_WebPWithoutEXIF(t *testing.T) {
+	// EXIF チャンク無しの WebP → mtime フォールバック
+	data := buildWebPNoEXIF()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "plain.webp")
+	if err := os.WriteFile(path, data, 0644); err != nil {
+		t.Fatal(err)
+	}
+	info, _ := os.Stat(path)
+	mf := &scanner.MediaFile{SourcePath: path, Ext: ".webp", ModTime: info.ModTime()}
+	got := Resolve(mf)
+	if got.Source != SourceMtime {
+		t.Errorf("no-EXIF WebP should fallback to mtime: got %v", got.Source)
+	}
+}
+
+// buildWebPWithEXIF は RIFF + WEBP + EXIF(tiff) の最小 WebP を組み立てる。
+func buildWebPWithEXIF(tiff []byte) []byte {
+	var body bytes.Buffer
+	body.WriteString("EXIF")
+	binary.Write(&body, binary.LittleEndian, uint32(len(tiff)))
+	body.Write(tiff)
+	if len(tiff)%2 == 1 {
+		body.WriteByte(0)
+	}
+
+	payload := append([]byte("WEBP"), body.Bytes()...)
+	var buf bytes.Buffer
+	buf.WriteString("RIFF")
+	binary.Write(&buf, binary.LittleEndian, uint32(len(payload)))
+	buf.Write(payload)
+	return buf.Bytes()
+}
+
+// buildWebPNoEXIF は EXIF 無しの WebP (VP8 ダミーチャンクのみ)。
+func buildWebPNoEXIF() []byte {
+	var body bytes.Buffer
+	body.WriteString("VP8 ")
+	dummy := []byte{0, 1, 2, 3}
+	binary.Write(&body, binary.LittleEndian, uint32(len(dummy)))
+	body.Write(dummy)
+	payload := append([]byte("WEBP"), body.Bytes()...)
+	var buf bytes.Buffer
+	buf.WriteString("RIFF")
+	binary.Write(&buf, binary.LittleEndian, uint32(len(payload)))
+	buf.Write(payload)
+	return buf.Bytes()
+}

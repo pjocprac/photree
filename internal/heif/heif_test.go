@@ -73,11 +73,11 @@ func TestExtractEXIF_MinimalHEIF(t *testing.T) {
 
 	// Build infe v2: version=2 flags=0 + item_id(2)=1 + protection_index(2)=0 + item_type(4)="Exif" + item_name(null)
 	infeInner := []byte{}
-	infeInner = append(infeInner, 0, 0)                        // item_id = 1
+	infeInner = append(infeInner, 0, 0) // item_id = 1
 	binary.BigEndian.PutUint16(infeInner[0:2], 1)
-	infeInner = append(infeInner, 0, 0)                        // protection_index
-	infeInner = append(infeInner, 'E', 'x', 'i', 'f')          // item_type
-	infeInner = append(infeInner, 0)                           // item_name ""
+	infeInner = append(infeInner, 0, 0)               // protection_index
+	infeInner = append(infeInner, 'E', 'x', 'i', 'f') // item_type
+	infeInner = append(infeInner, 0)                  // item_name ""
 	infe := buildFullBox("infe", 2, infeInner)
 
 	iinfInner := []byte{0, 1} // entry_count = 1 (v0)

@@ -210,15 +210,15 @@ description: "photree 実装タスク一覧"
 
 **Purpose**: パフォーマンス検証、ドキュメント最終化、成功基準 (SC-001〜SC-007) の数値的達成確認。
 
-- [ ] T075 [P] `internal/importer/bench_test.go` に `BenchmarkRun1000Files` を追加 — 1000 個の合成ファイルを `t.TempDir` に生成し、1 秒以内に完走 (≥ 1000 files/sec) を検証 (SC-001)
-- [ ] T076 [P] `internal/importer/memory_test.go` に `TestMemoryUnder200MB` を追加 — 10,000 個の合成ファイルを生成し、`runtime.ReadMemStats` で Sys ≤ 200MB を確認 (SC-007)
-- [ ] T077 [P] `cmd/photree/sandbox_test.go` で `exec.Command` にサニタイズ済み PATH (`exiftool` 無)、空 `LD_LIBRARY_PATH` を設定して実バイナリを起動、正常動作することを検証 (SC-005)
-- [ ] T078 [P] `README.md` を quickstart.md を元に仕上げる — Installation / Build / Usage / Examples / License を含む。ただし quickstart.md は開発者向けに残し、README.md はユーザー向けの軽量版にする
+- [X] T075 [P] `internal/importer/bench_test.go` に `BenchmarkRun1000Files` を追加 — 1000 個の合成ファイルを `t.TempDir` に生成し、1 秒以内に完走 (≥ 1000 files/sec) を検証 (SC-001)
+- [X] T076 [P] `internal/importer/memory_test.go` に `TestMemoryUnder200MB` を追加 — 10,000 個の合成ファイルを生成し、`runtime.ReadMemStats` で Sys ≤ 200MB を確認 (SC-007)
+- [X] T077 [P] `cmd/photree/sandbox_test.go` で `exec.Command` にサニタイズ済み PATH (`exiftool` 無)、空 `LD_LIBRARY_PATH` を設定して実バイナリを起動、正常動作することを検証 (SC-005)
+- [X] T078 [P] `README.md` を quickstart.md を元に仕上げる — Installation / Build / Usage / Examples / License を含む。ただし quickstart.md は開発者向けに残し、README.md はユーザー向けの軽量版にする
 - [ ] T079 quickstart.md の手動検証シナリオ 5 本 (Basic / AAE / Duplicate / Recursive / SIGINT) を実機で1回通す
-- [ ] T080 [P] エラーメッセージの再レビュー — contract §エラー行フォーマット に合わせて `cmd/photree/e2e_*.go` が期待する文字列と一致しているか横断確認
-- [ ] T081 [P] `go vet ./...`、`gofmt -d .` で警告ゼロを確認
+- [X] T080 [P] エラーメッセージの再レビュー — contract §エラー行フォーマット に合わせて `cmd/photree/e2e_*.go` が期待する文字列と一致しているか横断確認
+- [X] T081 [P] `go vet ./...`、`gofmt -d .` で警告ゼロを確認
 - [ ] T082 [P] `golangci-lint run ./...` でクリーン確認 (任意ツールだが導入済みなら実行)
-- [ ] T083 CLAUDE.md を実装完了状態に合わせて更新 (実在パッケージ一覧・主要エントリポイントの追記)
+- [X] T083 CLAUDE.md を実装完了状態に合わせて更新 (実在パッケージ一覧・主要エントリポイントの追記)
 
 ---
 

@@ -68,11 +68,12 @@ func newMediaFile(root, name string, info os.FileInfo) *MediaFile {
 // ScanRecursive は resolvedSrc 以下を無制限深度で走査する (`-r` 時)。
 //
 // FR-033 に従って以下を除外:
-//   (a) 名前が "." で始まるエントリ (ファイル・ディレクトリ)
-//   (b) macOS パッケージディレクトリ (IsPackageDir)
-//   (c) シンボリックリンク (ファイル・ディレクトリ)
-//   (d) resolvedDst が resolvedSrc の子孫の場合、その target サブツリー
-//       (source ⊇ target のサイクル回避)
+//
+//	(a) 名前が "." で始まるエントリ (ファイル・ディレクトリ)
+//	(b) macOS パッケージディレクトリ (IsPackageDir)
+//	(c) シンボリックリンク (ファイル・ディレクトリ)
+//	(d) resolvedDst が resolvedSrc の子孫の場合、その target サブツリー
+//	    (source ⊇ target のサイクル回避)
 //
 // RelativePath は resolvedSrc 相対 (サブディレクトリ込み) を格納する。
 func ScanRecursive(resolvedSrc, resolvedDst string) ([]*MediaFile, error) {

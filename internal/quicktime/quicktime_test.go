@@ -111,7 +111,7 @@ func TestParseCreationDate_FromIlst(t *testing.T) {
 
 	ilst := buildBox("ilst", day)
 	meta := buildBox("meta", ilst) // QT 形式: FullBox なし
-	moov := meta                    // 検索対象は moov 直下だがテストでは moov body を渡すので meta を直接
+	moov := meta                   // 検索対象は moov 直下だがテストでは moov body を渡すので meta を直接
 
 	t2, ok := ParseCreationDate(moov)
 	if !ok {

@@ -52,8 +52,8 @@ func TestParse_RejectsBadMagic(t *testing.T) {
 	cases := [][]byte{
 		{},
 		{'I'},
-		{'I', 'I', 0x00, 0x00, 0, 0, 0, 8},  // wrong magic
-		{'X', 'Y', 0x2A, 0x00, 0, 0, 0, 8},  // wrong byte order
+		{'I', 'I', 0x00, 0x00, 0, 0, 0, 8}, // wrong magic
+		{'X', 'Y', 0x2A, 0x00, 0, 0, 0, 8}, // wrong byte order
 	}
 	for i, data := range cases {
 		if _, err := Parse(data); err == nil {
@@ -89,11 +89,11 @@ func TestIFDWithEntries_ReadsAsciiTag(t *testing.T) {
 	dateStr := "2025:03:14 12:34:56\x00"
 	data := make([]byte, 100)
 	copy(data, []byte{'I', 'I', 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00})
-	binary.LittleEndian.PutUint16(data[8:10], 1)                              // count
-	binary.LittleEndian.PutUint16(data[10:12], TagDateTimeOriginal)            // tag
-	binary.LittleEndian.PutUint16(data[12:14], 2)                             // type=ASCII
-	binary.LittleEndian.PutUint32(data[14:18], uint32(len(dateStr)))          // count=20
-	binary.LittleEndian.PutUint32(data[18:22], 26)                            // valueOffset
+	binary.LittleEndian.PutUint16(data[8:10], 1)                     // count
+	binary.LittleEndian.PutUint16(data[10:12], TagDateTimeOriginal)  // tag
+	binary.LittleEndian.PutUint16(data[12:14], 2)                    // type=ASCII
+	binary.LittleEndian.PutUint32(data[14:18], uint32(len(dateStr))) // count=20
+	binary.LittleEndian.PutUint32(data[18:22], 26)                   // valueOffset
 	// [22-25] next IFD = 0 (leave zero)
 	copy(data[26:], []byte(dateStr))
 
@@ -131,11 +131,11 @@ func TestExifIFD_FollowsPointer(t *testing.T) {
 	// next IFD at 22-25 = 0
 
 	// SubIFD @ 30
-	binary.LittleEndian.PutUint16(data[30:32], 1)                        // count
-	binary.LittleEndian.PutUint16(data[32:34], TagDateTimeOriginal)      // tag
-	binary.LittleEndian.PutUint16(data[34:36], 2)                        // type=ASCII
-	binary.LittleEndian.PutUint32(data[36:40], uint32(len(dateStr)))     // count=20
-	binary.LittleEndian.PutUint32(data[40:44], 50)                       // valueOffset
+	binary.LittleEndian.PutUint16(data[30:32], 1)                    // count
+	binary.LittleEndian.PutUint16(data[32:34], TagDateTimeOriginal)  // tag
+	binary.LittleEndian.PutUint16(data[34:36], 2)                    // type=ASCII
+	binary.LittleEndian.PutUint32(data[36:40], uint32(len(dateStr))) // count=20
+	binary.LittleEndian.PutUint32(data[40:44], 50)                   // valueOffset
 	// next IFD at 44-47 = 0
 	copy(data[50:], []byte(dateStr))
 

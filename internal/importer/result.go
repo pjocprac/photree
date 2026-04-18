@@ -11,9 +11,9 @@ type Outcome int
 
 const (
 	OutcomeMoved      Outcome = iota + 1 // 通常移動
-	OutcomeRenamed                        // 衝突リネーム付き移動 (US3 で利用)
-	OutcomeSkippedDup                     // byte-identical 重複として source 削除 (US3 で利用)
-	OutcomeFailed                         // エラー
+	OutcomeRenamed                       // 衝突リネーム付き移動 (US3 で利用)
+	OutcomeSkippedDup                    // byte-identical 重複として source 削除 (US3 で利用)
+	OutcomeFailed                        // エラー
 )
 
 // Result は 1 ファイルの処理結果。

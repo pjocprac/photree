@@ -19,7 +19,7 @@ func Test_US5_VerboseShowsDateSource(t *testing.T) {
 	writeFile(t, jpegPath, buildJPEGWithEXIF(t, "2025:01:15 09:00:00"))
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-v", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-v", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 	if !strings.Contains(stdout.String(), "[DateTimeOriginal]") {
@@ -36,7 +36,7 @@ func Test_US5_VerboseShowsDateSource(t *testing.T) {
 
 	stdout.Reset()
 	stderr.Reset()
-	if exit := run("photree", []string{"-v", src2, dst2}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-v", src2, dst2}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 	if !strings.Contains(stdout.String(), "[mtime]") {
@@ -63,7 +63,7 @@ func Test_US5_JobsOneStableOrder(t *testing.T) {
 	}
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-j", "1", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-j", "1", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -89,7 +89,7 @@ func Test_US5_JobsOneStableOrder(t *testing.T) {
 // Test_US5_HelpExits0WithUsage: FR-026
 func Test_US5_HelpExits0WithUsage(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-h"}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-h"}, nil, &stdout, &stderr); exit != 0 {
 		t.Errorf("exit: got %d want 0", exit)
 	}
 	out := stdout.String()
@@ -101,7 +101,7 @@ func Test_US5_HelpExits0WithUsage(t *testing.T) {
 
 	stdout.Reset()
 	stderr.Reset()
-	if exit := run("photree", []string{"--help"}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "--help"}, nil, &stdout, &stderr); exit != 0 {
 		t.Errorf("--help exit: got %d", exit)
 	}
 	if !strings.Contains(stdout.String(), "Usage:") {
@@ -114,7 +114,7 @@ func Test_US5_JobsInvalidExits2(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	src := t.TempDir()
 	dst := t.TempDir()
-	exit := run("photree", []string{"-j", "0", src, dst}, &stdout, &stderr)
+	exit := run("photree", []string{"-y", "-j", "0", src, dst}, nil, &stdout, &stderr)
 	if exit != 2 {
 		t.Errorf("exit: got %d want 2 (stderr=%q)", exit, stderr.String())
 	}

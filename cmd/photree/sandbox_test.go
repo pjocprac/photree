@@ -29,7 +29,7 @@ func Test_SC005_ZeroRuntimeDeps(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	cmd := exec.Command(bin, src, dst)
+	cmd := exec.Command(bin, "-y", src, dst)
 	cmd.Env = []string{
 		"PATH=/usr/bin:/bin",
 		"LD_LIBRARY_PATH=",

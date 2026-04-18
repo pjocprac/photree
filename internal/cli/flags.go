@@ -17,6 +17,7 @@ type Config struct {
 	Verbose   bool
 	Jobs      int
 	Recursive bool
+	Yes       bool // -y / --yes: skip the pre-run confirmation prompt (FR-036)
 	Help      bool
 }
 
@@ -44,6 +45,8 @@ func Parse(progName string, args []string, stderr io.Writer) (*Config, error) {
 	fs.IntVar(&cfg.Jobs, "jobs", runtime.NumCPU(), "number of parallel jobs")
 	fs.BoolVar(&cfg.Recursive, "r", false, "recurse into subdirectories")
 	fs.BoolVar(&cfg.Recursive, "recursive", false, "recurse into subdirectories")
+	fs.BoolVar(&cfg.Yes, "y", false, "skip the pre-run confirmation prompt")
+	fs.BoolVar(&cfg.Yes, "yes", false, "skip the pre-run confirmation prompt")
 	fs.BoolVar(&cfg.Help, "h", false, "show help")
 	fs.BoolVar(&cfg.Help, "help", false, "show help")
 

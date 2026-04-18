@@ -28,7 +28,7 @@ func Test_US1_BasicSort(t *testing.T) {
 	writeFile(t, jpegPath, buildJPEGWithEXIF(t, "2025:03:14 12:34:56"))
 
 	var stdout, stderr bytes.Buffer
-	exitCode := run("photree", []string{src, dst}, &stdout, &stderr)
+	exitCode := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr)
 	if exitCode != 0 {
 		t.Fatalf("exit=%d stderr=%s", exitCode, stderr.String())
 	}
@@ -56,7 +56,7 @@ func Test_US1_MtimeFallbackReported(t *testing.T) {
 	os.Chtimes(txtPath, mtime, mtime)
 
 	var stdout, stderr bytes.Buffer
-	if exitCode := run("photree", []string{"-v", src, dst}, &stdout, &stderr); exitCode != 0 {
+	if exitCode := run("photree", []string{"-y", "-v", src, dst}, nil, &stdout, &stderr); exitCode != 0 {
 		t.Fatalf("exit=%d stderr=%s", exitCode, stderr.String())
 	}
 
@@ -78,7 +78,7 @@ func Test_US1_HEICUsesExifOverMtime(t *testing.T) {
 	os.Chtimes(heicPath, now, now)
 
 	var stdout, stderr bytes.Buffer
-	if exitCode := run("photree", []string{src, dst}, &stdout, &stderr); exitCode != 0 {
+	if exitCode := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exitCode != 0 {
 		t.Fatalf("exit=%d stderr=%s", exitCode, stderr.String())
 	}
 
@@ -94,7 +94,7 @@ func Test_US1_DryRunLeavesSourceUntouched(t *testing.T) {
 	writeFile(t, path, buildJPEGWithEXIF(t, "2025:01:01 00:00:00"))
 
 	var stdout, stderr bytes.Buffer
-	if exitCode := run("photree", []string{"-n", src, dst}, &stdout, &stderr); exitCode != 0 {
+	if exitCode := run("photree", []string{"-y", "-n", src, dst}, nil, &stdout, &stderr); exitCode != 0 {
 		t.Fatalf("exit=%d", exitCode)
 	}
 
@@ -117,12 +117,12 @@ func Test_US1_DryRunLeavesSourceUntouched(t *testing.T) {
 
 func Test_US1_InvalidArgs(t *testing.T) {
 	var stdout, stderr bytes.Buffer
-	if exitCode := run("photree", []string{}, &stdout, &stderr); exitCode != 2 {
+	if exitCode := run("photree", []string{"-y"}, nil, &stdout, &stderr); exitCode != 2 {
 		t.Errorf("no-args exit: got %d want 2", exitCode)
 	}
 	stdout.Reset()
 	stderr.Reset()
-	if exitCode := run("photree", []string{"-h"}, &stdout, &stderr); exitCode != 0 {
+	if exitCode := run("photree", []string{"-y", "-h"}, nil, &stdout, &stderr); exitCode != 0 {
 		t.Errorf("-h exit: got %d want 0", exitCode)
 	}
 	if !strings.Contains(stdout.String(), "Usage:") {
@@ -137,7 +137,7 @@ func Test_US1_SourceInsideTargetRejected(t *testing.T) {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	exit := run("photree", []string{inside, root}, &stdout, &stderr)
+	exit := run("photree", []string{"-y", inside, root}, nil, &stdout, &stderr)
 	if exit != 2 {
 		t.Errorf("exit: got %d want 2", exit)
 	}

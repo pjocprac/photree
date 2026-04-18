@@ -31,7 +31,7 @@ func Test_US3_DuplicateIsSkippedAndSourceDeleted(t *testing.T) {
 	writeFile(t, incoming, content)
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -74,7 +74,7 @@ func Test_US3_DifferentContentRenamedWithSuffix(t *testing.T) {
 	writeFile(t, incoming, incomingContent)
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -114,7 +114,7 @@ func Test_US3_SuffixChain(t *testing.T) {
 	writeFile(t, incoming, content)
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 	assertFileExists(t, filepath.Join(dir, "IMG_1234-4.jpg"))
@@ -130,7 +130,7 @@ func Test_US3_IdempotentRerun(t *testing.T) {
 
 	// 初回
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("first run failed: %v", stderr.String())
 	}
 	target := filepath.Join(dst, "2025", "2025-03-14", "IMG_5555.jpg")
@@ -140,7 +140,7 @@ func Test_US3_IdempotentRerun(t *testing.T) {
 	writeFile(t, filepath.Join(src, "IMG_5555.jpg"), content)
 	stdout.Reset()
 	stderr.Reset()
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("second run failed: %v", stderr.String())
 	}
 

@@ -35,7 +35,7 @@ func Test_US4_DryRunBitIdentical(t *testing.T) {
 	dstBefore := snapshotTree(t, dst)
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-n", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-n", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -94,7 +94,7 @@ func Test_US4_DryRunShowsRenameLabel(t *testing.T) {
 	writeFile(t, filepath.Join(src, "X.jpg"), incoming)
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-n", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-n", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 	out := stdout.String()

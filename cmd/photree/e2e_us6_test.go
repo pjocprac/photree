@@ -19,7 +19,7 @@ func Test_US6_RecursiveMovesNestedFiles(t *testing.T) {
 	writeFile(t, filepath.Join(src, "sub2", "sub3", "IMG_B.jpg"), buildJPEGWithEXIF(t, "2025:06:01 12:00:00"))
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-r", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-r", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -37,7 +37,7 @@ func Test_US6_NonRecursiveLeavesNestedUntouched(t *testing.T) {
 	writeFile(t, filepath.Join(src, "top.jpg"), buildJPEGWithEXIF(t, "2025:02:02 12:00:00"))
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -64,7 +64,7 @@ func Test_US6_PhotoslibrarySkipped(t *testing.T) {
 	writeFile(t, filepath.Join(src, "free.jpg"), buildJPEGWithEXIF(t, "2025:04:04 12:00:00"))
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-r", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-r", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -91,7 +91,7 @@ func Test_US6_TargetInsideSourceCycleAvoided(t *testing.T) {
 	writeFile(t, filepath.Join(src, "new.jpg"), buildJPEGWithEXIF(t, "2025:05:05 12:00:00"))
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-r", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-r", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -115,7 +115,7 @@ func Test_US6_EmptySubDirsNotPruned(t *testing.T) {
 	writeFile(t, filepath.Join(sub, "only.jpg"), buildJPEGWithEXIF(t, "2025:07:01 12:00:00"))
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{"-r", src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", "-r", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d", exit)
 	}
 

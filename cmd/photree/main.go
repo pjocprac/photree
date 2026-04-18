@@ -23,22 +23,23 @@ Options:
   -v, --verbose        Print which date source was used for each file
   -j, --jobs N         Parallel workers (default: number of logical CPUs)
   -r, --recursive      Recurse into subdirectories
+  -y, --yes            Skip the pre-run confirmation prompt
   -h, --help           Show this help
 
 Exit codes:
-   0  success (including zero files)
+   0  success (including zero files, or user declined prompt)
    1  one or more files failed to process
    2  invalid invocation (missing args, source == target, etc.)
  130  interrupted (SIGINT)
 `
 
 func main() {
-	os.Exit(run(os.Args[0], os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(run(os.Args[0], os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 }
 
 // run は main から独立して呼べるエントリポイント。
 // テストから *bytes.Buffer を渡して挙動を検証できる。
-func run(progName string, args []string, stdout, stderr io.Writer) int {
+func run(progName string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	out := cli.NewWithWriters(stdout, stderr)
 
 	cfg, err := cli.Parse(progName, args, stderr)
@@ -51,27 +52,54 @@ func run(progName string, args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 
-	resolvedSrc, resolvedDst, err := cli.ResolveAndValidate(cfg.Source, cfg.Target)
+	resolvedSrc, err := cli.ResolveSource(cfg.Source)
 	if err != nil {
 		fmt.Fprintf(stderr, "photree: %s\n", err.Error())
 		return 2
 	}
+	targetRes, err := cli.ResolveTarget(cfg.Target)
+	if err != nil {
+		fmt.Fprintf(stderr, "photree: %s\n", err.Error())
+		return 2
+	}
+	if err := cli.ValidateRelation(resolvedSrc, targetRes.Resolved); err != nil {
+		fmt.Fprintf(stderr, "photree: %s\n", err.Error())
+		return 2
+	}
 
-	// SIGINT handling (FR-034)。
+	// 実行前確認 (FR-036/037)。dry-run は FS を一切変更しないので skip。
+	if !cfg.DryRun {
+		req := cli.ConfirmRunRequest{ResolvedSrc: resolvedSrc, Target: targetRes}
+		proceed, code := runConfirmation(cfg, stdin, stdout, stderr, req)
+		if code != 0 {
+			return code
+		}
+		if !proceed {
+			fmt.Fprintln(stdout, "Aborted.")
+			return 0
+		}
+		if !targetRes.Exists {
+			if err := os.MkdirAll(targetRes.Resolved, 0755); err != nil {
+				fmt.Fprintf(stderr, "photree: failed to create target %s: %s\n", targetRes.Resolved, err.Error())
+				return 1
+			}
+		}
+	}
+
+	// SIGINT handling (FR-034)
 	ctx, stop := importer.SetupSignalHandler(context.Background())
 	defer stop()
 
-	// ヘッダ (FR-027)
 	if cfg.DryRun {
 		out.Printf("[dry-run] Run import\n")
 	} else {
 		out.Printf("Run import\n")
 	}
-	out.Printf("%s ==> %s\n\n", resolvedSrc, resolvedDst)
+	out.Printf("%s ==> %s\n\n", resolvedSrc, targetRes.Resolved)
 
 	runCfg := importer.RunConfig{
 		Source:    resolvedSrc,
-		Target:    resolvedDst,
+		Target:    targetRes.Resolved,
 		Jobs:      cfg.Jobs,
 		DryRun:    cfg.DryRun,
 		Verbose:   cfg.Verbose,
@@ -87,4 +115,26 @@ func run(progName string, args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// runConfirmation は FR-036/037 の確認プロンプトを表示し、ユーザー判定を返す。
+// 戻り値: (proceed, exitCode)。exitCode が 0 以外なら即座に return すること。
+func runConfirmation(cfg *cli.Config, stdin io.Reader, stdout, stderr io.Writer, req cli.ConfirmRunRequest) (bool, int) {
+	if cfg.Yes {
+		return true, 0
+	}
+	if !cli.IsTerminal(stdin) {
+		fmt.Fprintf(stderr, "photree: %s\n", cli.ErrNonInteractive.Error())
+		return false, 2
+	}
+	for _, line := range cli.RenderConfirmBlock(req) {
+		fmt.Fprintln(stdout, line)
+	}
+	fmt.Fprint(stdout, cli.PromptText(req.Target))
+	proceed, err := cli.Confirm(stdin)
+	if err != nil {
+		fmt.Fprintf(stderr, "photree: %s\n", err.Error())
+		return false, 2
+	}
+	return proceed, 0
 }

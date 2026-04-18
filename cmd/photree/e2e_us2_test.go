@@ -26,7 +26,7 @@ func Test_US2_AAEFollowsPairImage(t *testing.T) {
 	}
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -51,7 +51,7 @@ func Test_US2_OrphanAAEFallsToMtime(t *testing.T) {
 	}
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 
@@ -69,7 +69,7 @@ func Test_US2_CaseInsensitiveStem(t *testing.T) {
 	writeFile(t, aaePath, []byte("<aae/>"))
 
 	var stdout, stderr bytes.Buffer
-	if exit := run("photree", []string{src, dst}, &stdout, &stderr); exit != 0 {
+	if exit := run("photree", []string{"-y", src, dst}, nil, &stdout, &stderr); exit != 0 {
 		t.Fatalf("exit=%d stderr=%s", exit, stderr.String())
 	}
 	assertFileExists(t, filepath.Join(dst, "2024", "2024-11-30", "IMG_5555.HEIC"))

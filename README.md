@@ -38,7 +38,22 @@ photree [options] <source_dir> <target_dir>
 | `-v`, `--verbose` | 各ファイルに採用された日付ソース (EXIF タグ名、mvhd、mtime 等) を追記 |
 | `-j N`, `--jobs N` | 並列処理数 (既定: 論理 CPU 数) |
 | `-r`, `--recursive` | サブディレクトリも再帰的に走査。dot-dir / macOS パッケージ / symlink / target サブツリーは自動除外 |
+| `-y`, `--yes` | 実行前の `[Y/n]` 確認をスキップ (CI/スクリプト用) |
 | `-h`, `--help` | ヘルプ表示 |
+
+### 実行前確認
+
+デフォルトでは実行前に `source` と `target` のパスを表示し `[Y/n]` の確認を求めます (Enter で続行)。`target` が未存在の場合は「どこから新規作成されるか」をキャレット (`^^^`) で明示した上で確認します:
+
+```
+Run import:
+  from: /Users/you/Downloads/AirDrop
+  to:   /Users/you/Archive/2025/new-import
+                           ^^^^^^^^^^^^^^^ to create
+Proceed and create missing directories? [Y/n] 
+```
+
+`--yes` / `-y` で確認をスキップ。非 TTY (pipe/redirect) で `-y` が無ければ起動時エラー (exit 2) で止まり、対話待ちフリーズを回避します。
 
 ### 例
 

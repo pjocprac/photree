@@ -62,6 +62,8 @@ make install      # $GOBIN へコピー
 - **AAE ペア**: 同じ親ディレクトリ内限定 (再帰時も)
 - **source/target 交差**: `source == target` と `source ⊂ target` は起動時エラー (`target ⊂ source` は FR-033d で走査除外)
 - **並列出力**: 行アトミックのみ保証、順序は非決定的
+- **実行前確認** (FR-036/037): 非 dry-run 時は `source → target` を提示して `[Y/n]` 確認。target 未存在ならキャレット行で作成範囲を明示し確認後に `MkdirAll`。`-y`/`--yes` で確認スキップ、非 TTY で `-y` 無しは exit 2
+- **TTY 判定は `cli.IsTerminalFunc` 経由**: デフォルトは stdin が `*os.File` の CharDevice かを見る。テストでは hook を差し替えて TTY/非 TTY を強制できる (`cmd/photree/e2e_confirm_test.go` の `forceTTY`)
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->

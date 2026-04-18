@@ -17,7 +17,7 @@ photree [options] <source_dir> <target_dir>
 | 名前 | 必須 | 説明 |
 |------|------|------|
 | `source_dir` | Yes | 取り込み元。存在するディレクトリ。相対パスは CWD 基準で解決。シンボリックリンクは正準パスまで辿る。 |
-| `target_dir` | Yes | 取り込み先。存在するディレクトリ。`YYYY/` と `YYYY-MM-DD/` は自動作成されるが、トップレベル自体は事前に存在必須。 |
+| `target_dir` | Yes | 取り込み先。存在する必要はない — 最も近い既存祖先ディレクトリさえ辿れれば、未存在階層は実行前確認 (FR-036/037) のうえ `MkdirAll` で作成される。`YYYY/` と `YYYY-MM-DD/` サブディレクトリも自動作成される。 |
 
 ### オプション
 
@@ -27,6 +27,7 @@ photree [options] <source_dir> <target_dir>
 | `-v` | `--verbose` | bool | false | 各ファイル行に採用された date source を追記 | FR-024 |
 | `-j N` | `--jobs N` | int | `runtime.NumCPU()` | 並列処理数 (1 以上) | FR-025 |
 | `-r` | `--recursive` | bool | false | サブディレクトリを再帰的に走査 | FR-032 |
+| `-y` | `--yes` | bool | false | 実行前の `[Y/n]` 確認をスキップする (CI/スクリプト用) | FR-036 |
 | `-h` | `--help` | bool | false | usage を表示して exit 0 | FR-026 |
 
 ---
@@ -41,6 +42,32 @@ photree [options] <source_dir> <target_dir>
 | `130` | SIGINT によるグレースフル終了 (in-flight ファイルは完結) | FR-034 |
 
 ---
+
+## 実行前確認 (FR-036/037)
+
+`--dry-run` でも `--yes` でもない場合、パイプライン開始前に stdout へ次の形式で確認プロンプトを出す。
+
+**target が既存**:
+```
+Run import:
+  from: /Users/you/Downloads/AirDrop
+  to:   /Users/you/Archive/photos
+Proceed? [Y/n] 
+```
+
+**target が未存在** (最も近い既存祖先までは辿れる場合):
+```
+Run import:
+  from: /Users/you/Downloads/AirDrop
+  to:   /Users/you/Archive/2025/new-import
+                           ^^^^^^^^^^^^^^^ to create
+Proceed and create missing directories? [Y/n] 
+```
+
+- Enter (空応答) で Yes、`y`/`yes`/`n`/`no` を受け付ける (大文字小文字無視)。
+- `n` を選ぶと `Aborted.` を出して exit 0 (エラーではない)。
+- `--yes` で確認を省略。
+- 非 TTY (`stdin` がファイル/pipe/redirect) かつ `--yes` なしは、対話待ちフリーズ防止のため exit 2 で拒否。
 
 ## 出力契約
 

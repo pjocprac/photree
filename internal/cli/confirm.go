@@ -28,6 +28,26 @@ func defaultIsTerminal(r io.Reader) bool {
 	if !ok {
 		return false
 	}
+	return fileIsCharDevice(f)
+}
+
+// IsTerminalWriterFunc は Writer (stdout/stderr) が TTY かを判定するテスト用フック。
+var IsTerminalWriterFunc = defaultIsTerminalWriter
+
+// IsTerminalWriter は w が TTY か (Writer 側で `\r` などが効くか) を返す。
+func IsTerminalWriter(w io.Writer) bool {
+	return IsTerminalWriterFunc(w)
+}
+
+func defaultIsTerminalWriter(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	if !ok {
+		return false
+	}
+	return fileIsCharDevice(f)
+}
+
+func fileIsCharDevice(f *os.File) bool {
 	info, err := f.Stat()
 	if err != nil {
 		return false

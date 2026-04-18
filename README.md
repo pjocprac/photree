@@ -42,6 +42,7 @@ photree [options] <source_dir> <target_dir>
 | `-q`, `--quiet` | per-file 行を抑止 (ヘッダ・サマリは残す) |
 | `--copy` | move ではなく複製。source も残る。重複検出時も source は削除しない |
 | `--group-by G` | 宛先の粒度: `day` (既定) / `month` / `year` |
+| `--progress` | 取り込み中の進捗行 (`N/M files (P%)`) を stderr に描画 (TTY 必須、非 TTY では無視) |
 | `-V`, `--version` | バージョン情報を表示して終了 |
 | `-h`, `--help` | ヘルプ表示 |
 

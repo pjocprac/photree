@@ -31,6 +31,7 @@ type RunConfig struct {
 	Quiet       bool              // FR-039: per-file 行を抑止
 	Copy        bool              // FR-040: move ではなく copy
 	Granularity mover.Granularity // FR-041: 宛先の粒度 (既定 GranularityDay)
+	Progress    Progress          // FR-043: 進捗 bar (nil なら noop)
 }
 
 // Run は scanner → worker pool → mover の取り込みパイプラインを実行する。
@@ -55,6 +56,14 @@ func Run(ctx context.Context, cfg RunConfig, output Output) (Summary, error) {
 	// 画像がない単独 MOV は何もせず、従来の QuickTime メタデータで解決される。
 	scanner.PairLivePhotos(files)
 
+	// FR-043: 進捗 bar。Progress が nil のときは noop。
+	progress := cfg.Progress
+	if progress == nil {
+		progress = noopProgress{}
+	}
+	progress.SetTotal(len(files))
+	defer progress.Stop()
+
 	summary := Summary{DryRun: cfg.DryRun, Copy: cfg.Copy}
 	resultCh := make(chan Result, cfg.Jobs*2)
 
@@ -73,6 +82,7 @@ func Run(ctx context.Context, cfg RunConfig, output Output) (Summary, error) {
 			case OutcomeFailed:
 				summary.Failed++
 			}
+			progress.Inc()
 		}
 	}()
 

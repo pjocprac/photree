@@ -31,6 +31,7 @@ photree [options] <source_dir> <target_dir>
 | `-q` | `--quiet` | bool | false | per-file 行を抑止 (ヘッダ・サマリは維持) | FR-039 |
 | | `--copy` | bool | false | source を残して複製する (通常は move) | FR-040 |
 | | `--group-by` | string | `day` | 宛先の粒度 (`day` / `month` / `year`) | FR-041 |
+| | `--progress` | bool | false | stderr に進捗行を描画 (TTY のみ、非 TTY では無視) | FR-043 |
 | `-V` | `--version` | bool | false | version 情報を表示して exit 0 | FR-038 |
 | `-h` | `--help` | bool | false | usage を表示して exit 0 | FR-026 |
 

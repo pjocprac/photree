@@ -33,6 +33,7 @@ Options:
   -q, --quiet          Suppress per-file output (keep header and summary)
       --copy           Copy files instead of moving (source is preserved)
       --group-by G     Destination granularity: day (default) | month | year
+      --progress       Show progress on stderr (TTY only; ignored on pipes)
   -V, --version        Show version and exit
   -h, --help           Show this help
 
@@ -121,6 +122,11 @@ func run(progName string, args []string, stdin io.Reader, stdout, stderr io.Writ
 	}
 	out.Printf("%s ==> %s\n\n", resolvedSrc, targetRes.Resolved)
 
+	var progress importer.Progress
+	if cfg.Progress && !cfg.DryRun && cli.IsTerminalWriter(stderr) {
+		progress = cli.NewProgressBar(stderr)
+	}
+
 	runCfg := importer.RunConfig{
 		Source:      resolvedSrc,
 		Target:      targetRes.Resolved,
@@ -131,6 +137,7 @@ func run(progName string, args []string, stdin io.Reader, stdout, stderr io.Writ
 		Quiet:       cfg.Quiet,
 		Copy:        cfg.Copy,
 		Granularity: gran,
+		Progress:    progress,
 	}
 	summary, runErr := importer.Run(ctx, runCfg, out)
 	out.Println(summary.FormatLine())

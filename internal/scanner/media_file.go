@@ -55,12 +55,24 @@ func classify(name string) (ext string, isAAE bool) {
 
 // imageExts は Live Photo のペア候補となる画像形式 (FR-042)。
 // .mov はここに含めない (MOV 側は borrow する側)。
+// RAW (DNG/CR2/CR3/NEF/ARW/RAF/ORF/RW2) と WebP/AVIF も含む: iPhone ProRAW や
+// Android の動画と組み合わせたペアリングに対応。
 var imageExts = map[string]struct{}{
 	".heic": {},
 	".heif": {},
+	".avif": {},
 	".jpg":  {},
 	".jpeg": {},
 	".png":  {},
+	".webp": {},
+	".dng":  {},
+	".cr2":  {},
+	".cr3":  {},
+	".nef":  {},
+	".arw":  {},
+	".raf":  {},
+	".orf":  {},
+	".rw2":  {},
 }
 
 func isImageExt(ext string) bool {

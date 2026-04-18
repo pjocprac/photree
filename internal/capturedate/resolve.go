@@ -60,7 +60,8 @@ func Resolve(mf *scanner.MediaFile) Result {
 		if r, ok := resolveFromJPEG(mf.SourcePath); ok {
 			return r
 		}
-	case ".heic", ".heif":
+	case ".heic", ".heif", ".avif":
+		// FR-045: AVIF は HEIC/HEIF と同じ ISO BMFF 構造。
 		if r, ok := resolveFromHEIF(mf.SourcePath); ok {
 			return r
 		}
@@ -70,6 +71,21 @@ func Resolve(mf *scanner.MediaFile) Result {
 		}
 	case ".png":
 		if r, ok := resolveFromPNG(mf.SourcePath); ok {
+			return r
+		}
+	case ".cr2", ".nef", ".arw", ".dng", ".orf", ".rw2":
+		// FR-044: TIFF ベース RAW は exif.Parse をそのまま流用。
+		if r, ok := resolveFromTIFFRaw(mf.SourcePath); ok {
+			return r
+		}
+	case ".raf":
+		// FR-044: Fujifilm RAF は専用ヘッダから埋め込み JPEG を探す。
+		if r, ok := resolveFromRAF(mf.SourcePath); ok {
+			return r
+		}
+	case ".cr3":
+		// FR-044: Canon CR3 は ISO BMFF なので heif パーサを流用。
+		if r, ok := resolveFromCR3(mf.SourcePath); ok {
 			return r
 		}
 	}

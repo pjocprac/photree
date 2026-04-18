@@ -164,9 +164,13 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
   | 拡張子               | パース方法                                                        |
   |----------------------|------------------------------------------------------------------|
   | `.jpg` / `.jpeg`     | JPEG セグメントをスキャンして `FFE1` APP1 マーカーを探し、TIFF → IFD0 → Exif IFD をパース |
-  | `.heic` / `.heif`    | ISO BMFF の box を走査し、`meta` box 内の Exif item を特定       |
+  | `.heic` / `.heif` / `.avif` | ISO BMFF の box を走査し、`meta` box 内の Exif item を特定 (FR-045) |
   | `.mp4` / `.mov` / `.m4v` | `moov/meta/ilst` の `creationdate` を見る。無ければ `moov/mvhd` にフォールバック |
   | `.png`               | チャンクをスキャンし `eXIf` を探す。無ければ mtime にフォールバック |
+  | `.cr2` / `.nef` / `.arw` / `.dng` / `.orf` / `.rw2` | TIFF ベース RAW。ファイル先頭から直接 `exif.Parse` を流用 (FR-044) |
+  | `.raf`               | Fujifilm RAF。ヘッダ `FUJIFILMCCD-RAW` 検出後、オフセット `0x54` が指す埋め込み JPEG から `jpeg.ExtractEXIF` (FR-044) |
+  | `.cr3`               | Canon CR3。ISO BMFF なので HEIF パーサを流用 (FR-044) |
+  | `.webp`              | RIFF コンテナ内の `EXIF` チャンク (FR-045) |
   | それ以外             | mtime のみ                                                       |
 - **FR-008**: 拡張子判定は大文字小文字を区別しないこと。
 - **FR-009**: メタデータ抽出は各ファイルの先頭高々数百 KB だけを読むこと (ファイル全体は読まない)。悪意ある入力でメモリ消費が無制限にならないよう、ハード上限を設けること。
@@ -215,6 +219,13 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **FR-041**: `--group-by day|month|year` フラグで宛先の粒度を切り替え。既定は `day` (`YYYY/YYYY-MM-DD/`)、`month` は `YYYY/YYYY-MM/`、`year` は `YYYY/` 層のみ。未知の値は起動時エラー (exit 2)。
 - **FR-042**: iPhone Live Photo の `.MOV` を同じステムの画像 (`.HEIC`/`.HEIF`/`.JPG`/`.JPEG`/`.PNG`) にペア付けること。ペアが存在する `.MOV` は画像の撮影日を借用し、同じ日付フォルダへ配置される (FR-016 の AAE と同じ枠組み)。ペアが存在しない単独の `.MOV` は従来通り自身の QuickTime メタデータ (ilst / mvhd) で解決する。ステム一致は大文字小文字区別なし、照合範囲は同じ親ディレクトリ内のみ (再帰モードでもサブディレクトリをまたがない)。
 - **FR-043**: `--progress` フラグで、取り込み中に `N/M files (P%)` 形式の進捗行を stderr に描画する。描画は 250ms 間隔、`\r` (復帰文字) で同じ行を上書きする。開始時にワーカー起動後、終了時に行をクリアしてからサマリに進む。stderr が TTY でない場合 (pipe/redirect/CI) や `--dry-run` / `--quiet` では無効 (フラグは受け付けるが描画しない)。非 TTY で進捗を見たい高度な用途は想定外。
+- **FR-044**: 以下の RAW フォーマットを撮影日時抽出対象に加える:
+  - **TIFF ベース RAW** (`.cr2` / `.nef` / `.arw` / `.dng` / `.orf` / `.rw2`): ファイル先頭を `exif.Parse` でそのままパース。512KB 上限 (FR-009) 内で大半の IFD を取れる。
+  - **RAF** (`.raf`, Fujifilm): 先頭 16 バイトのマジック `FUJIFILMCCD-RAW` を確認、オフセット `0x54` (big-endian 4 バイト) が埋め込み JPEG の先頭。そこへ `Seek` して `jpeg.ExtractEXIF`。
+  - **CR3** (`.cr3`, Canon): ISO BMFF 形式。既存の `heif.ExtractEXIF` をそのまま流用。
+- **FR-045**: 以下の追加フォーマットを撮影日時抽出対象に加える:
+  - **AVIF** (`.avif`): HEIC と同一の ISO BMFF 構造。`heif.ExtractEXIF` を流用し、拡張子ディスパッチに `.avif` を追加。
+  - **WebP** (`.webp`): RIFF コンテナ (`RIFF` + size + `WEBP`) 内の `EXIF` チャンクを取り出す新 `internal/webp` パッケージで対応。
 
 ### 主要エンティティ *(データが関わる場合)*
 

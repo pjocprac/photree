@@ -124,3 +124,7 @@ Windows は v1 で未サポート (`os.Rename` と `os.Chtimes` の semantics �
 - GPS (撮影場所) による振り分け・フォルダ命名
 - Google Takeout の `.json` サイドカーとのペアリング
 - 実行ログの JSON 出力と `--undo` による取り消し
+
+## License
+
+[MIT License](./LICENSE)

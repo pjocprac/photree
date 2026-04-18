@@ -28,6 +28,10 @@ photree [options] <source_dir> <target_dir>
 | `-j N` | `--jobs N` | int | `runtime.NumCPU()` | 並列処理数 (1 以上) | FR-025 |
 | `-r` | `--recursive` | bool | false | サブディレクトリを再帰的に走査 | FR-032 |
 | `-y` | `--yes` | bool | false | 実行前の `[Y/n]` 確認をスキップする (CI/スクリプト用) | FR-036 |
+| `-q` | `--quiet` | bool | false | per-file 行を抑止 (ヘッダ・サマリは維持) | FR-039 |
+| | `--copy` | bool | false | source を残して複製する (通常は move) | FR-040 |
+| | `--group-by` | string | `day` | 宛先の粒度 (`day` / `month` / `year`) | FR-041 |
+| `-V` | `--version` | bool | false | version 情報を表示して exit 0 | FR-038 |
 | `-h` | `--help` | bool | false | usage を表示して exit 0 | FR-026 |
 
 ---

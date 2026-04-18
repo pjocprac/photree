@@ -39,6 +39,10 @@ photree [options] <source_dir> <target_dir>
 | `-j N`, `--jobs N` | 並列処理数 (既定: 論理 CPU 数) |
 | `-r`, `--recursive` | サブディレクトリも再帰的に走査。dot-dir / macOS パッケージ / symlink / target サブツリーは自動除外 |
 | `-y`, `--yes` | 実行前の `[Y/n]` 確認をスキップ (CI/スクリプト用) |
+| `-q`, `--quiet` | per-file 行を抑止 (ヘッダ・サマリは残す) |
+| `--copy` | move ではなく複製。source も残る。重複検出時も source は削除しない |
+| `--group-by G` | 宛先の粒度: `day` (既定) / `month` / `year` |
+| `-V`, `--version` | バージョン情報を表示して終了 |
 | `-h`, `--help` | ヘルプ表示 |
 
 ### 実行前確認

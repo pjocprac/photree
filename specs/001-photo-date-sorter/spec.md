@@ -173,7 +173,7 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **FR-010**: メタデータ抽出のために `exiftool` その他の外部バイナリを呼び出さないこと。
 
 **宛先パスと移動**
-- **FR-011**: 各ファイルの宛先は `<target>/YYYY/YYYY-MM-DD/<元ファイル名>` とすること。`YYYY`, `MM`, `DD` は解決された撮影日を機械のローカル TZ で解釈して得ること。
+- **FR-011**: 各ファイルの宛先の既定は `<target>/YYYY/YYYY-MM-DD/<元ファイル名>`。`--group-by month` なら `<target>/YYYY/YYYY-MM/<元ファイル名>`、`--group-by year` なら `<target>/YYYY/<元ファイル名>` とする (FR-041)。`YYYY`, `MM`, `DD` は解決された撮影日を機械のローカル TZ で解釈して得ること。
 - **FR-012**: 中間ディレクトリ (`YYYY/` と `YYYY-MM-DD/`) は必要に応じて作成すること。target のトップレベル自体は事前に存在している必要がある (ツールは作らない)。
 - **FR-013**: 移動時は元のファイル名 (大文字小文字含む) を保持すること。
 - **FR-014**: source と target が同一 FS なら、移動は atomic rename で行うこと。
@@ -209,6 +209,10 @@ source は必ずしもフラットではない。iPhone の `DCIM/100APPLE/…`�
 - **FR-034**: SIGINT (Ctrl+C) を受け取った場合、1回目はグレースフルに終了すること — 現在処理中のファイル (既に rename/copy を開始したもの) を完結させ、未着手ファイルは中止し、通常のサマリを出してから exit 130 で終了する。サマリには「途中で中断された」旨の一行を追加する。2回目の SIGINT では即時強制終了する (追加の掃除処理は行わない。FR-015 の atomic move / crash-safe copy が実行中のファイルを不整合な状態で残さないことを担保する)。
 - **FR-036**: 非 dry-run 実行時は、パイプライン開始前に source と target の絶対パスをユーザーに提示し `[Y/n]` 確認を求めること。Enter (空応答) または `y`/`yes` で続行、`n`/`no` なら exit 0 で中止する。`-y` / `--yes` フラグが指定されていれば確認を省略する。stdin が TTY でなく `--yes` も無い場合は、対話待ちで無言停止しないよう起動時エラー (exit 2) とする。`--dry-run` では確認を求めない (ファイルシステムを一切変更しないため)。
 - **FR-037**: target が完全に未存在な場合、FR-036 の確認行に加えて、target パスの下にキャレット (`^`) 行を描画し「どの階層から新規作成されるか」を視覚的に示すこと。例: `to:   /path/to/existing/new/dir` の下の行に `                       ^^^^^^^ to create` を揃えて表示する。`--yes` なしで確認承認が得られた場合、`MkdirAll` で未存在階層を作成してから走査に進む。`--yes` なら確認なしで直接作成する。`--dry-run` では実作成せず、作成予定だけを表示する (SC-006 を維持)。target の最も近い既存祖先すら存在しない場合 (root がない等、通常は起こらない) はエラー。
+- **FR-038**: `-V` / `--version` フラグで version 情報 (番号・Go バージョン・OS/arch) を表示して exit 0。番号はビルド時 `-ldflags "-X main.Version=…"` で埋め込む想定 (未注入時は `dev`)。位置引数なしで指定された場合もエラーにしない。
+- **FR-039**: `-q` / `--quiet` フラグで per-file 行 (`<filename> ==> …`) を抑止する。ヘッダ (`Run import` / `<src> ==> <dst>`) とサマリ (`N photos/movies imported …`) は引き続き出力する。stderr へのエラー行 (FR-029) は抑止しない (不可視失敗を防ぐため)。
+- **FR-040**: `--copy` フラグで move ではなく copy で取り込む。挙動: (a) `os.Rename` の代わりに stream copy + fsync + chtimes (mtime 保持) を実行、source は削除しない、(b) 重複検出 (FR-019/020) 時も source を保持する、(c) サマリ文言は "copied" 動詞に切り替え (`N photos/movies copied …`)。`--copy` は `--dry-run` と両立可能 (dry-run は "would be copied" を出力)。
+- **FR-041**: `--group-by day|month|year` フラグで宛先の粒度を切り替え。既定は `day` (`YYYY/YYYY-MM-DD/`)、`month` は `YYYY/YYYY-MM/`、`year` は `YYYY/` 層のみ。未知の値は起動時エラー (exit 2)。
 
 ### 主要エンティティ *(データが関わる場合)*
 

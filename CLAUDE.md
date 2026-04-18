@@ -64,6 +64,8 @@ make install      # $GOBIN へコピー
 - **並列出力**: 行アトミックのみ保証、順序は非決定的
 - **実行前確認** (FR-036/037): 非 dry-run 時は `source → target` を提示して `[Y/n]` 確認。target 未存在ならキャレット行で作成範囲を明示し確認後に `MkdirAll`。`-y`/`--yes` で確認スキップ、非 TTY で `-y` 無しは exit 2
 - **TTY 判定は `cli.IsTerminalFunc` 経由**: デフォルトは stdin が `*os.File` の CharDevice かを見る。テストでは hook を差し替えて TTY/非 TTY を強制できる (`cmd/photree/e2e_confirm_test.go` の `forceTTY`)
+- **`main.Version` は `ldflags` で注入** (FR-038): `Makefile` の `VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)` を `-ldflags "-X main.Version=..."` で埋め込む。テスト時は `dev` のまま
+- **`--copy` と `--group-by`** は `RunConfig.Copy` / `RunConfig.Granularity` 経由で worker に伝搬。`mover.BuildSlot` は `Granularity` を取って Year-only / YYYY-MM / YYYY-MM-DD を切り替える (FR-011/041)
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->
